@@ -1,0 +1,2329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>庭上見｜互動式法庭導覽</title>
+  <style>
+/* =========================================================
+   庭上見 設計變數（Design Tokens）
+   全專案唯一的顏色、字級、間距來源。
+   規則：程式裡不准直接寫色碼或字級，一律用 var(--...)。
+   這個檔案只有設計負責人能改。
+   ========================================================= */
+:root {
+  /* ---------- 色彩 ---------- */
+  --color-primary: #1F3A5F;        /* 主色：主要按鈕、強調文字、進度、選取 */
+  --color-primary-dark: #152A45;   /* 主色深：按下、滑過 */
+  --color-primary-soft: #E8EEF5;   /* 主色淺：目標卡、模組標籤、進度條底 */
+  --color-primary-softer: #DDE5EF; /* 頭像底色 */
+
+  --color-accent: #E3A33B;         /* 點綴：目前步驟、徽章。上面的字用 --color-text */
+  --color-accent-soft: #FBF1DC;    /* 點綴淺：教育用途提示條、改進建議卡、進行中標籤 */
+  --color-accent-text: #6E4A0A;    /* 放在點綴淺底色上的文字 */
+
+  --color-bg: #F6F4EF;             /* 頁面底色 */
+  --color-surface: #FFFFFF;        /* 卡片、頂部列、底部列 */
+  --color-border: #E2DDD2;         /* 分隔線、卡片與輸入框外框 */
+  --color-border-strong: #C9D3E0;  /* 建議問題按鈕外框 */
+  --color-border-dashed: #A9B3C1;  /* 尚未取得的項目（虛線框） */
+
+  --color-text: #1E2530;           /* 標題、內文 */
+  --color-text-2: #586273;         /* 次要文字、說明、未選取 */
+  --color-neutral-soft: #EEF0F3;   /* 未開始、範例資料標籤底色 */
+
+  --color-success: #2E7D5B;        /* 成功（圖示、進度完成） */
+  --color-success-soft: #E6F3EC;   /* 成功底色：完成、取得證據、做得好 */
+  --color-success-text: #1F5C42;   /* 成功底色上的文字 */
+
+  --color-error: #B83A2E;          /* 錯誤（圖示、外框） */
+  --color-error-soft: #FBE9E7;     /* 錯誤底色：程序錯誤提醒 */
+  --color-error-text: #8C2A20;     /* 錯誤底色上的文字 */
+
+  --color-disabled-bg: #E9ECF0;    /* 停用按鈕底色 */
+  --color-disabled-text: #9AA2AD;  /* 停用按鈕文字 */
+  --color-focus: rgba(31, 58, 95, 0.35); /* 鍵盤聚焦外框 */
+
+  /* ---------- 字體 ---------- */
+  --font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+  /* 字級／行高（px）。全專案只用這幾種。 */
+  --fs-display: 40px;  --lh-display: 48px;  /* 大數字（分數） */
+  --fs-h1: 24px;       --lh-h1: 32px;       /* 頁面標題 */
+  --fs-h2: 20px;       --lh-h2: 28px;       /* 區塊標題、頂部列品牌字 */
+  --fs-h3: 18px;       --lh-h3: 26px;       /* 卡片標題、頂部列頁名 */
+  --fs-body: 17px;     --lh-body: 26px;     /* 內文、對話 */
+  --fs-button: 17px;   --lh-button: 24px;   /* 按鈕 */
+  --fs-small: 15px;    --lh-small: 22px;    /* 次要內文、建議問題 */
+  --fs-caption: 13px;  --lh-caption: 18px;  /* 標註、標籤、提示條（全站最小字） */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+
+  /* ---------- 間距（只用這些） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* ---------- 圓角 ---------- */
+  --radius-sm: 8px;     /* 小元件 */
+  --radius-md: 12px;    /* 按鈕、輸入框、清單卡 */
+  --radius-lg: 16px;    /* 卡片 */
+  --radius-pill: 999px; /* 標籤、建議問題、頭像 */
+
+  /* ---------- 陰影（只用在白底卡片） ---------- */
+  --shadow-card: 0 1px 2px rgba(21, 42, 69, 0.06), 0 2px 8px rgba(21, 42, 69, 0.06);
+  --shadow-sheet: 0 -4px 16px rgba(21, 42, 69, 0.12);
+
+  /* ---------- 固定尺寸 ---------- */
+  --topbar-h: 56px;
+  --bottomnav-h: 64px;
+  --button-h: 48px;
+  --input-h: 48px;
+  --touch-min: 48px;
+  --app-max-w: 480px;   /* 學生端內容最大寬度（電腦上置中） */
+  --wide-max-w: 1120px; /* 教師後台最大寬度 */
+}
+
+/* 全站基本樣式。只有設計負責人能改。 */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--color-primary); }
+a:hover { color: var(--color-primary-dark); }
+
+button, input, textarea, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 文字樣式（請用這些 class，不要自己寫字級） */
+.t-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-bold); }
+.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--fw-bold); }
+.t-h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-bold); }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.t-small { font-size: var(--fs-small); line-height: var(--lh-small); }
+.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.t-bold { font-weight: var(--fw-bold); }
+.t-muted { color: var(--color-text-2); }
+.t-primary { color: var(--color-primary); }
+
+/* 只給螢幕閱讀器看的文字 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* 版面工具 */
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.gap-1 { gap: var(--space-1); } .gap-2 { gap: var(--space-2); } .gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); } .gap-5 { gap: var(--space-5); } .gap-6 { gap: var(--space-6); }
+.grow { flex: 1; min-width: 0; }
+.wrap { flex-wrap: wrap; }
+.between { justify-content: space-between; }
+
+/* =========================================================
+   共用元件樣式。只有設計負責人能改。
+   各組需要新樣式時，寫在自己組的 .css，而且只能用 tokens.css 的變數。
+   ========================================================= */
+
+/* ---------- 頁面外框 AppShell ---------- */
+.shell {
+  min-height: 100%;
+  max-width: var(--app-max-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+.shell--wide { max-width: var(--wide-max-w); }
+.shell__sticky { position: sticky; top: 0; z-index: 20; }
+.shell__main {
+  flex: 1;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.shell__bottom { position: sticky; bottom: 0; z-index: 20; }
+
+/* ---------- 頂部列 TopBar（高 56） ---------- */
+.topbar {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-4) 0 var(--space-1);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.topbar--home { padding-left: var(--space-4); }
+.topbar__brand {
+  font-size: var(--fs-h2); line-height: var(--lh-h2);
+  font-weight: var(--fw-bold); color: var(--color-primary); letter-spacing: 2px;
+}
+.topbar__title {
+  flex: 1; min-width: 0;
+  font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-bold);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.icon-btn {
+  width: var(--touch-min); height: var(--touch-min); flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; color: var(--color-text);
+  border-radius: var(--radius-pill); cursor: pointer; text-decoration: none;
+}
+.icon-btn:hover { background: var(--color-primary-soft); color: var(--color-text); }
+
+/* ---------- 教育用途提示條 EduBanner ---------- */
+.edu-banner {
+  display: flex; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent-soft); color: var(--color-accent-text);
+  font-size: var(--fs-caption); line-height: var(--lh-caption);
+}
+.edu-banner a { color: var(--color-accent-text); font-weight: var(--fw-bold); white-space: nowrap; }
+
+/* ---------- 底部導覽 BottomNav（高 64，只在首頁類頁面） ---------- */
+.bottomnav {
+  height: var(--bottomnav-h);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+}
+.bottomnav__item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--color-text-2); text-decoration: none;
+  font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium);
+}
+.bottomnav__item--active { color: var(--color-primary); font-weight: var(--fw-bold); }
+
+/* ---------- 底部動作列 BottomBar ---------- */
+.bottombar {
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.bottombar__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.bottombar__actions--single { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- 按鈕 Button（高 48，圓角 12） ---------- */
+.btn {
+  height: var(--button-h); padding: 0 var(--space-5);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  border-radius: var(--radius-md); border: 1px solid transparent;
+  font-size: var(--fs-button); line-height: var(--lh-button); font-weight: var(--fw-bold);
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.btn--block { width: 100%; }
+.btn--primary { background: var(--color-primary); color: #FFFFFF; }
+.btn--primary:hover, .btn--primary:active { background: var(--color-primary-dark); color: #FFFFFF; }
+.btn--secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); }
+.btn--secondary:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.btn--text { background: transparent; color: var(--color-primary); padding: 0 var(--space-3); }
+.btn--text:hover { background: var(--color-primary-soft); }
+.btn:disabled, .btn[aria-disabled='true'] {
+  background: var(--color-disabled-bg); color: var(--color-disabled-text);
+  border-color: transparent; cursor: not-allowed;
+}
+.btn--pill {
+  height: 40px; padding: 0 14px; border-radius: var(--radius-pill);
+  font-size: var(--fs-small); background: var(--color-surface);
+  color: var(--color-primary); border-color: var(--color-primary);
+}
+.btn--pill:hover { background: var(--color-primary-soft); }
+
+/* ---------- 卡片 Card ---------- */
+.card {
+  background: var(--color-surface); border-radius: var(--radius-lg);
+  padding: var(--space-4); box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.card--flat { box-shadow: none; border: 1px solid var(--color-border); }
+.card--tint { background: var(--color-primary-soft); box-shadow: none; }
+.card--success { background: var(--color-success-soft); box-shadow: none; }
+.card--accent { background: var(--color-accent-soft); box-shadow: none; }
+.card--error { background: var(--color-error-soft); box-shadow: none; }
+
+/* ---------- 標籤 Tag（膠囊） ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.tag--module { background: var(--color-primary-soft); color: var(--color-primary); }
+.tag--done { background: var(--color-success-soft); color: var(--color-success-text); }
+.tag--doing { background: var(--color-accent-soft); color: var(--color-accent-text); }
+.tag--todo { background: var(--color-neutral-soft); color: var(--color-text-2); }
+.tag--error { background: var(--color-error-soft); color: var(--color-error-text); }
+.tag--missing {
+  background: var(--color-surface); color: var(--color-text-2);
+  border: 1px dashed var(--color-border-dashed); padding: 2px 9px;
+}
+
+/* ---------- 步驟進度 StepProgress ---------- */
+.steps {
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.steps__bars, .steps__labels { display: grid; gap: var(--space-1); }
+.steps__bar { height: 6px; border-radius: 3px; background: var(--color-border); }
+.steps__bar--done { background: var(--color-primary); }
+.steps__bar--current { background: var(--color-accent); }
+.steps__label {
+  font-size: var(--fs-caption); line-height: var(--lh-caption);
+  color: var(--color-text-2); text-align: center;
+}
+.steps__label--current { color: var(--color-text); font-weight: var(--fw-bold); }
+
+/* ---------- 目標卡 GoalCard ---------- */
+.goal__head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: var(--fs-caption); line-height: var(--lh-caption);
+  font-weight: var(--fw-bold); color: var(--color-primary);
+}
+.goal__title { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-bold); }
+.goal__items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- 小結卡 SummaryCard ---------- */
+.summary__label {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-bold);
+}
+.summary__points { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--space-1); }
+.summary__source { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-2); }
+
+/* ---------- 對話 Chat ---------- */
+.chat { display: flex; flex-direction: column; gap: var(--space-3); }
+.msg { display: flex; gap: var(--space-2); align-items: flex-start; }
+.msg--me { justify-content: flex-end; }
+.msg__col { display: flex; flex-direction: column; gap: var(--space-1); max-width: 280px; }
+.msg__name { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-bold); color: var(--color-text-2); }
+.bubble {
+  padding: var(--space-3) 14px;
+  font-size: var(--fs-body); line-height: var(--lh-body);
+  white-space: pre-wrap; word-break: break-word;
+}
+.bubble--npc {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 4px 16px 16px 16px;
+}
+.bubble--me {
+  max-width: 260px; background: var(--color-primary); color: #FFFFFF;
+  border-radius: 16px 4px 16px 16px;
+}
+.avatar {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--radius-pill);
+  background: var(--color-primary-softer); color: var(--color-primary);
+  font-size: var(--fs-small); font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+}
+.typing { color: var(--color-text-2); font-size: var(--fs-small); }
+
+/* 系統提示（取得證據、程序提醒等），置中膠囊 */
+.notice {
+  align-self: center; display: flex; align-items: center; gap: 6px;
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+  font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-bold);
+}
+.notice--success { background: var(--color-success-soft); color: var(--color-success-text); }
+.notice--error { background: var(--color-error-soft); color: var(--color-error-text); }
+.notice--info { background: var(--color-primary-soft); color: var(--color-primary); }
+
+/* 建議問題 */
+.suggestions { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.suggestions::-webkit-scrollbar { display: none; }
+.suggestion {
+  flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong); background: var(--color-surface);
+  color: var(--color-primary); font-size: var(--fs-small); font-weight: var(--fw-medium); cursor: pointer;
+}
+.suggestion:hover { background: var(--color-primary-soft); }
+.suggestion--active { background: var(--color-primary-soft); border-color: var(--color-primary); font-weight: var(--fw-bold); }
+.suggestion .avatar { width: 24px; height: 24px; font-size: var(--fs-caption); margin-right: 6px; }
+.suggestion { display: inline-flex; align-items: center; }
+
+/* 輸入列 */
+.composer { display: flex; gap: var(--space-2); align-items: center; }
+.input {
+  flex: 1; min-width: 0; height: var(--input-h); padding: 0 14px;
+  border-radius: var(--radius-md); border: 1px solid var(--color-border);
+  background: var(--color-bg); color: var(--color-text);
+  font-size: var(--fs-body);
+}
+.input:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 3px var(--color-focus); }
+.textarea { height: auto; min-height: 120px; padding: var(--space-3) 14px; line-height: var(--lh-body); resize: vertical; }
+.round-btn {
+  width: var(--touch-min); height: var(--touch-min); flex-shrink: 0; border: none; cursor: pointer;
+  border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center;
+}
+.round-btn--primary { background: var(--color-primary); color: #FFFFFF; }
+.round-btn--soft { background: var(--color-primary-soft); color: var(--color-primary); }
+.round-btn--recording { background: var(--color-error); color: #FFFFFF; }
+.round-btn:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-text); cursor: not-allowed; }
+
+/* ---------- 分數條 ScoreBar ---------- */
+.score__head { display: flex; justify-content: space-between; font-size: var(--fs-small); line-height: var(--lh-small); }
+.score__track { height: 8px; border-radius: 4px; background: var(--color-primary-soft); overflow: hidden; }
+.score__fill { height: 8px; border-radius: 4px; background: var(--color-primary); }
+
+/* ---------- 清單列 ListItem ---------- */
+.list { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+.list__item {
+  min-height: 64px; padding: var(--space-3) var(--space-4);
+  display: flex; align-items: center; gap: var(--space-3);
+  color: var(--color-text); text-decoration: none; border-bottom: 1px solid var(--color-border);
+  background: transparent; width: 100%; border-left: none; border-right: none; border-top: none;
+  text-align: left; cursor: pointer; font: inherit;
+}
+.list__item:last-child { border-bottom: none; }
+.list__item:hover { background: var(--color-bg); color: var(--color-text); }
+.list__lead {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-pill);
+  background: var(--color-primary-soft); color: var(--color-primary);
+  font-weight: var(--fw-bold); display: flex; align-items: center; justify-content: center;
+}
+.list__lead--active { background: var(--color-primary); color: #FFFFFF; }
+.list__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ---------- 作答選項 QuizOption ---------- */
+.option {
+  width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4);
+  display: flex; align-items: center; gap: var(--space-3);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); text-align: left; cursor: pointer;
+  font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text);
+}
+.option:hover { border-color: var(--color-primary); }
+.option--selected { border: 2px solid var(--color-primary); background: var(--color-primary-soft); }
+.option--correct { border: 2px solid var(--color-success); background: var(--color-success-soft); }
+.option--wrong { border: 2px solid var(--color-error); background: var(--color-error-soft); }
+.option__key {
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-pill);
+  background: var(--color-primary-soft); color: var(--color-primary);
+  font-weight: var(--fw-bold); display: flex; align-items: center; justify-content: center;
+}
+
+/* ---------- 提示面板 HintSheet（從底部滑出） ---------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(30, 37, 48, 0.4);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  width: 100%; max-width: var(--app-max-w); background: var(--color-surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.sheet__levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+
+/* ---------- 空狀態、載入 ---------- */
+.empty {
+  padding: var(--space-8) var(--space-4); text-align: center; color: var(--color-text-2);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+}
+.placeholder {
+  border: 1px dashed var(--color-border-dashed); border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4); text-align: center; color: var(--color-text-2);
+}
+
+/* 第 1 組專用樣式（認識法庭 F01、F02、F03）
+   全部使用 tokens.css 的設計變數，不直接寫色碼或字級。 */
+
+/* ---------- F01 法庭平面圖 ---------- */
+.g1-court-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 340 / 330;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.g1-court-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.g1-seat-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.g1-seat-btn:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.g1-seat-btn--visited {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+
+.g1-seat-btn--active {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.g1-seat-btn--active:hover {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.g1-court-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--color-text-2);
+}
+
+.g1-court-legend__dot {
+  display: inline-block;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
+  margin-right: var(--space-1);
+}
+
+.g1-court-legend__dot--todo {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+}
+
+.g1-court-legend__dot--done {
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+}
+
+.g1-court-legend__dot--active {
+  background: var(--color-primary);
+}
+
+/* ---------- F02 垂直流程圖 ---------- */
+.g1-flow-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.g1-flow-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.g1-flow-connector {
+  width: 2px;
+  height: var(--space-4);
+  background: var(--color-border-strong);
+  margin-left: var(--space-6);
+}
+
+.g1-flow-node {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.g1-flow-node:hover {
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+}
+
+.g1-flow-node--open {
+  border-color: var(--color-primary);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.g1-flow-node--here {
+  background: var(--color-accent-soft);
+  border: 2px solid var(--color-accent);
+  box-shadow: none;
+}
+
+.g1-flow-num {
+  width: var(--space-8);
+  height: var(--space-8);
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g1-flow-num--here {
+  background: var(--color-accent);
+  color: var(--color-text);
+}
+
+.g1-flow-detail {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- F03 範例開庭通知書 ---------- */
+.g1-notice-paper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.g1-notice-header {
+  text-align: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.g1-notice-row {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.g1-notice-row:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.g1-notice-row--active {
+  background: var(--color-primary-soft);
+  border: 2px solid var(--color-primary);
+}
+
+.g1-notice-row--done {
+  border-color: var(--color-success);
+}
+
+.g1-notice-badge {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g1-notice-badge--done {
+  background: var(--color-success);
+}
+
+/* ---------- F03 可勾選準備清單 ---------- */
+.g1-check-item {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.g1-check-item:hover {
+  border-color: var(--color-primary);
+}
+
+.g1-check-item--checked {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success-text);
+}
+
+.g1-check-box {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g1-check-box--checked {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+
+.g1-role-detail {
+  scroll-margin-top: calc(var(--topbar-h) + var(--space-12) + var(--space-12));
+}
+
+/* ---------- 適應性版面（手機直向堆疊、寬螢幕左右並排） ---------- */
+.g1-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .g1-split {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .g1-court-wrap {
+    aspect-ratio: 340 / 360;
+  }
+  .g1-seat-btn {
+    padding: var(--space-1);
+    max-width: 30%;
+  }
+}
+
+/* ---------- 滑順過場動畫（180ms 淡入與展開，無彈跳） ---------- */
+@keyframes g1-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.g1-role-detail,
+.g1-flow-detail,
+.g1-notice-paper,
+.g1-court-wrap {
+  animation: g1-fade-in 180ms ease-out;
+}
+
+.steps__bar {
+  transition: background-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g1-role-detail,
+  .g1-flow-detail,
+  .g1-notice-paper,
+  .g1-court-wrap {
+    animation: none;
+  }
+  .g1-seat-btn,
+  .g1-flow-node,
+  .g1-notice-row,
+  .g1-check-item,
+  .steps__bar {
+    transition: none;
+  }
+}
+
+/* ---------- F01 官方照片與影片 ---------- */
+.g1-media-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.g1-media-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  display: block;
+}
+
+.g1-video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.g1-video-thumb-btn {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-bg);
+  display: block;
+}
+
+.g1-video-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.g1-video-play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+/* ---------- F01 模板升級：六大席位運鏡舞台與雙層職位導覽 ---------- */
+.g1-tour-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.g1-tour-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.g1-court-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+.g1-edge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+}
+.g1-edge-pill {
+  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.g1-edge-pill:hover,
+.g1-edge-pill--open {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.g1-edge-drawer {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: g1-fade-in 180ms ease-out;
+}
+.g1-progress-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.g1-nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.g1-nav-pill {
+  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.g1-nav-pill:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.g1-nav-pill--active { background: var(--color-primary); color: var(--color-surface); font-weight: var(--fw-bold); }
+.g1-nav-pill--done { border-color: var(--color-success); color: var(--color-success-text); background: var(--color-success-soft); }
+
+.g1-tour-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.g1-stage-card { display: flex; flex-direction: column; gap: var(--space-2); }
+.g1-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 856 / 606;
+  max-height: 64dvh;
+  margin-inline: auto;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.g1-tour-workspace--focused .g1-stage-wrap {
+  max-height: 46dvh;
+}
+@media (min-width: 720px) {
+  .g1-tour-workspace--focused {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+  }
+  .g1-tour-workspace--focused .g1-stage-col {
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--space-4));
+  }
+  .g1-tour-workspace--focused .g1-stage-wrap {
+    max-height: 66dvh;
+  }
+  .g1-tour-workspace--focused .g1-detail-col {
+    max-height: calc(100dvh - var(--topbar-h) - var(--space-12) - var(--space-12));
+    overflow-y: auto;
+    padding-right: var(--space-1);
+  }
+}
+.g1-stage-overlay-top {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+  z-index: 2;
+}
+.g1-stage-badge {
+  pointer-events: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--shadow-card);
+}
+.g1-stage-svg { width: 100%; height: 100%; display: block; }
+.g1-camera-rig {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.g1-court-zone { cursor: pointer; transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.g1-court-zone .g1-zone-bg { transition: stroke-width 180ms ease, fill 180ms ease, stroke 180ms ease; }
+.g1-court-zone:hover .g1-zone-bg { stroke-width: 2.5; stroke: var(--color-primary); }
+.g1-stage-focused { cursor: zoom-out; }
+.g1-stage-focused .g1-court-zone { opacity: 0.22; }
+.g1-stage-focused .g1-court-zone.is-active { opacity: 1; }
+.g1-court-zone.is-active .g1-zone-bg { stroke: var(--color-primary); stroke-width: 2.5; }
+.g1-role-subnode { cursor: pointer; }
+.g1-role-subnode .g1-subnode-bg { transition: fill 220ms ease, stroke 220ms ease, stroke-width 220ms ease; }
+.g1-role-subnode:hover .g1-subnode-bg { stroke: var(--color-primary); stroke-width: 2; }
+.g1-role-subnode.is-role-selected .g1-subnode-bg { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 2.2; }
+.g1-tab-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+.g1-tab-btn {
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background 160ms ease, color 160ms ease;
+}
+.g1-tab-btn--active { background: var(--color-primary); color: var(--color-surface); }
+.g1-quote-lead {
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-text);
+}
+.g1-role-card-btn {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.g1-role-card-btn:hover { background: var(--color-primary-soft); border-color: var(--color-primary); }
+.g1-role-card-btn--active { background: var(--color-accent-soft); border-color: var(--color-accent); border-left-color: var(--color-accent); }
+.g1-duty-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+.g1-duty-num {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.g1-disclosure {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+.g1-disclosure summary {
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+.g1-disclosure summary::-webkit-details-marker { display: none; }
+.g1-disclosure[open] summary {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-primary-soft);
+}
+.g1-disclosure__body {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.g1-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.option__label { flex: 1; min-width: 0; }
+@media (min-width: 720px) {
+  .g1-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g1-card-grid--3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 920px) {
+  .g1-card-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g1-card-grid--3 > :last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g1-camera-rig, .g1-court-zone, .g1-court-zone .g1-zone-bg, .g1-role-subnode .g1-subnode-bg,
+  .g1-nav-pill, .g1-edge-pill, .g1-edge-drawer, .g1-tab-btn, .g1-role-card-btn {
+    transition: none;
+    animation: none;
+  }
+}
+    .shell, .app-main, .shell__main, .shell__top, .shell__bottom { max-width: var(--wide-max-w); margin-inline: auto; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+const COURTROOMS = {"review_status": "draft", "source_note": "依司法院公開之法庭席位配置圖與《國民法官法》實務設計（教學簡化版，待專家審核）", "courtrooms": [{"id": "lay_judge", "name": "國民法官法庭", "lead": "國", "subtitle": "由 3 位職業法官與 6 位國民法官共同審理重大刑事案件（六大席位・十四項職位）", "zones": [{"id": "bench", "code": "審判核心", "shortName": "法檯", "title": "法檯（職業法官與國民法官）", "robeText": "法袍鑲藍邊（職業法官）／日常便服（國民法官）", "focus": {"cx": 500, "cy": 179, "zoom": 1.55}, "tagline": "由 3 位職業法官與 6 位國民法官組成合議庭，立於平等地位共同認定犯罪事實與決定刑度。", "spatialPoints": ["高台視野配置：法檯略高於訴訟當事人席，象徵司法審判的中立超然與程序指揮權。", "國民與職業法官並坐：6 位國民法官分坐於 3 位職業法官兩側，象徵審判權由職業與國民共同承擔。"], "trivia": "台灣法庭完全沒有木製法槌！審判長維持秩序時會以口頭諭知或請法警協助，不會敲擊法槌。", "questions": ["國民法官跟職業法官意見不合時怎麼投票？", "一般民眾要具備什麼資格才會被抽中當國民法官？", "評議的時候職業法官會不會影響國民法官的決定？"], "media": {"photo_url": "https://www.tdri.org.tw/uploads/editor_image/image/1382/image_c685ae.jpg", "photo_caption": "高雄地院國民法官與職業法官共同入座之圓弧主法檯", "photo_source": "台灣設計研究院／司法院", "video_id": "71mb0j7iZ-4", "video_title": "司法院影音｜國民法官動態懶人包（約 1 分 12 秒）", "video_desc": "司法院 72 秒動態懶人包，快速看懂誰能擔任國民法官、不用懂法律也能與職業法官共同參與審判與表決的機制。", "video_url": "https://www.youtube.com/watch?v=71mb0j7iZ-4"}, "roles": [{"id": "presiding_judge", "name": "審判長", "subtitle": "中座職業法官・訴訟指揮核心", "robeText": "法袍鑲藍邊（司法官黑袍藍滾邊）", "svgPoint": {"x": 494, "y": 152}, "summary": "坐於法檯正中央的資深職業法官，負責指揮訴訟程序、維持法庭秩序，並主持合議庭終局評議。", "qualification": "由具備豐富審判經驗之法院庭長或資深職業法官擔任，依法行使訴訟指揮權與法庭警察權。", "duties": ["指揮訴訟程序：宣告開庭、核對人別、引導檢察官與辯護人依序進行開審陳述、調查證據與言詞辯論。", "維持法庭秩序：即時裁決檢辯雙方提出的異議，並維持法庭莊嚴肅靜，必要時指揮法警排除干擾。", "主持評議與宣判：在評議室引導國民法官與陪席法官充分討論，彙整表決結果並於法庭公開宣判。"], "rightsAndObligations": "享有訴訟指揮權與法庭警察權，但進入評議室表決時，與每位國民法官同樣僅握有 1 張平等表決票，並無額外加權。", "interaction": "在法庭上居於超然中立地位引導檢辯攻防；評議時負責確保國民法官充分理解法律構成要件，同時尊重國民法官獨立形成的心證。", "questions": ["審判長在評議投票時，票數會比國民法官大嗎？", "審判長維持法庭秩序時為什麼不敲法槌？", "當檢察官和律師提出「異議」時，審判長怎麼處理？"]}, {"id": "commissioned_judge", "name": "受命法官", "subtitle": "左座職業法官・準備程序主辦", "robeText": "法袍鑲藍邊（司法官黑袍藍滾邊）", "svgPoint": {"x": 424, "y": 152}, "summary": "坐於審判長左側的職業法官，負責在正式開庭前主導準備程序、整理爭點與規劃證據調查。", "qualification": "通過國家司法官特考並完成嚴格訓練之現任職業法官，由合議庭分工專責案件前期準備程序。", "duties": ["召開準備程序庭：在國民法官尚未選任入庭前，先行與檢察官、辯護人確認起訴範圍與答辯方向。", "整理爭點與證據能力裁定：釐清雙方不爭執事項與核心爭點，預先排除不具證據能力或無關的卷證。", "證據調查規劃與審理計畫：排定證人詰問順序與開庭時程，讓國民法官能高效率集中聽審。"], "rightsAndObligations": "依法獨立審判，負有將繁雜法律程序化繁為簡的職責，避免國民法官因不必要之程序耗費過多時間。", "interaction": "開庭前與檢辯頻繁溝通程序細節；正式審理時回歸合議庭席位，與審判長、陪席法官及國民法官共同聽審與評議。", "questions": ["受命法官在正式開庭前做的「準備程序」是什麼？", "為什麼不讓國民法官從準備程序就開始參與？", "受命法官和陪席法官在開庭時的分工有什麼不同？"]}, {"id": "associate_judge", "name": "陪席法官", "subtitle": "右座職業法官・共同合議審判", "robeText": "法袍鑲藍邊（司法官黑袍藍滾邊）", "svgPoint": {"x": 564, "y": 152}, "summary": "坐於審判長右側的職業法官，協助事實認定、法律適用與量刑評議，並與身旁國民法官交流法律概念。", "qualification": "通過國家司法官特考並完成專業訓練之現任職業法官，與審判長、受命法官組成三人職業法官團隊。", "duties": ["協助事實認定與專注聽審：全程觀察證人供述、鑑定說明與物證提示，核對事實細節無遺漏。", "補充訊問釐清疑點：在檢辯交互詰問後，經審判長許可對證人、鑑定人或被告進行補充訊問。", "法律適用與量刑評議：在評議室白話說明犯罪構成要件、阻卻違法事由及量刑基準，參與共同表決。"], "rightsAndObligations": "與審判長、受命法官及 6 位國民法官立於完全平等地位評議表決，負有嚴守評議秘密之法定義務。", "interaction": "緊鄰右側國民法官而坐，開庭休庭或評議時協助解答國民法官對法律專有名詞的疑問，但不得強加干涉其獨立判斷。", "questions": ["陪席法官在開庭時可以主動問證人問題嗎？", "陪席法官跟國民法官在評議時如何溝通法律概念？", "三位職業法官在合議庭裡意見不同怎麼辦？"]}, {"id": "citizen_judge", "name": "國民法官", "subtitle": "兩側共 6 位・隨機抽選素人法官", "robeText": "穿著日常端莊便服（無須穿著法袍）", "svgPoint": {"x": 293, "y": 152}, "summary": "分坐於職業法官兩側共 6 位一般國民，將日常生活經驗與多元社會價值帶入審判，共同認定有罪與否及決定刑度。", "qualification": "年滿 23 歲、具中華民國國籍且在地方法院管轄區域繼續居住 4 個月以上之公民，經隨機抽選並通過選任程序產生。", "duties": ["全程參與審理聽審：出席全部審判期日，聆聽檢辯雙方主張、檢視物證並觀察證人與被告陳述。", "經許可親自發問：審理中若有疑問，可告知審判長並親自向證人、鑑定人、被害人或被告發問。", "共同認定有罪與量刑表決：與 3 位職業法官一起進入評議室討論，一人一票共同決定有罪與否及刑度。"], "rightsAndObligations": "享有公假保障、日費與旅費支給及人身安全保護；同時依法負有嚴格「保密義務」，不可對外洩漏評議過程與投票內容。", "interaction": "與職業法官並肩同坐、權力完全平等；有罪認定須包含國民法官與職業法官雙方意見在內達 2/3 以上（至少 6 票）才成立。", "questions": ["被抽中當國民法官可以拒絕嗎？公司會給公假嗎？", "國民法官在開庭時可以親自問證人或被告問題嗎？", "為什麼規定國民法官評議結束後不能對外透露討論細節？"]}]}, {"id": "clerk", "code": "程序紀錄", "shortName": "書記官與通譯席", "title": "書記官與通譯席", "robeText": "法袍鑲黑邊（書記官）／深藍制服（法警）", "focus": {"cx": 500, "cy": 289, "zoom": 1.75}, "tagline": "法庭內的文字紀錄、語言溝通與秩序安全中樞，確保審判程序合法透明且順暢進行。", "spatialPoints": ["法檯正下方紀錄中樞：書記官緊鄰法檯下方，能即時接收審判長指示並聽清全場發言。", "全場溝通與安全動線：串聯合議庭、訴訟當事人、證人與電子卷證螢幕的核心節點。"], "trivia": "書記官法袍滾邊為黑色；現代法庭設有筆錄同步顯示螢幕，開庭當下即可看到紀錄文字並請求更正。", "questions": ["書記官打字速度要多快？法庭有全程錄音嗎？", "如果外國人或聽障人士出庭，法院會提供免費通譯嗎？", "法警在國民法官法庭除了戒護被告，還有哪些任務？"], "media": {"photo_url": "https://www.lepenseur.com.tw/image/catalog/lepenseur/post_img/news/news-article-903.jpg", "photo_caption": "法檯下方左側書記官席位與右側通譯、法警及錄音設備席位", "photo_source": "臺灣法院法庭實景（司法院／立法院相關報導）", "video_id": "F5g2engFuvU", "video_title": "司法院影音｜科技法庭 效率與透明（約 2 分 13 秒）", "video_desc": "介紹司法院科技法庭數位化工具，協助書記官在集中審理中完整記錄筆錄與證據提示。", "video_url": "https://www.youtube.com/watch?v=F5g2engFuvU"}, "roles": [{"id": "court_clerk", "name": "法庭書記官", "subtitle": "審判筆錄與卷宗管理中樞", "robeText": "法袍鑲黑邊（書記官黑袍黑滾邊）", "svgPoint": {"x": 436, "y": 302}, "summary": "佩戴黑邊法袍坐於法檯正下方，全程製作審判筆錄、登載開庭經過並管理全案卷宗。", "qualification": "通過國家司法特考書記官類科及格並完成專業訓練之公務人員，受審判長指揮執行紀錄與文書職務。", "duties": ["全程製作審判筆錄：以高速輸入法即時記錄審判長指揮、檢辯攻防與證人證詞，轉化為具法律效力的筆錄。", "登載開庭經過與具結文書：協助證人與鑑定人辦理具結簽名，並於庭末請當事人確認同步顯示筆錄無誤。", "管理卷宗與裁判文書：整理全案卷證、保管扣押物清單，並於宣判後製作判決正本及辦理送達。"], "rightsAndObligations": "負有忠實、完整記錄開庭經過之法定義務，審判筆錄是上級審法院審查程序是否合法的關鍵依據。", "interaction": "緊鄰法檯下方配合審判長口諭記錄；開庭結束時會請檢察官、被告、辯護人及證人核閱螢幕筆錄後簽名。", "questions": ["書記官開庭打字是用什麼輸入法？一分鐘能打幾個字？", "筆錄同步顯示螢幕如果打錯字，當事人可以當場要求修改嗎？", "書記官法袍的黑色滾邊有什麼象徵？"]}, {"id": "bailiff_interpreter", "name": "通譯與法警", "subtitle": "語言翻譯溝通與法庭安全秩序守護", "robeText": "法袍鑲褐邊（通譯）／深藍制服（法警）", "svgPoint": {"x": 564, "y": 302}, "summary": "通譯（法袍鑲褐邊）負責語言翻譯保障無障礙溝通；法警維護法庭安全秩序、提解人犯並在庭上協助傳遞證物。", "qualification": "法警經司法特考任用並受專業戒護訓練；通譯由法院專任或特約多國語言、原住民族語、手語專家擔任。", "duties": ["語言與手語雙向翻譯（通譯）：當訴訟參與者使用外語、台語、客語、原住民族語或手語時，忠實翻譯雙方陳述。", "維護法庭安全秩序（法警）：執行審判長指揮，維持旁聽與審判區肅靜，並保護國民法官與證人人身安全。", "提解人犯與傳遞證物（法警）：負責在押被告之提解戒護，並在交互詰問與提示證物時協助傳遞物證。"], "rightsAndObligations": "通譯須具結擔保「必為公正誠實之翻譯」；法警依法執行職務，確保審判程序在安全無虞的環境下進行。", "interaction": "通譯消除語言文化隔閡保障訴訟權；法警駐守法庭關鍵動線，隨時配合審判長維持秩序與傳遞卷證。", "questions": ["如果外國人或聽障人士出庭，法院會提供免費通譯嗎？", "法警在國民法官法庭除了戒護被告，還有哪些任務？", "旁聽民眾如果在庭上吵鬧或偷拍照，法警會如何處理？"]}]}, {"id": "prosecutor", "code": "公訴追訴", "shortName": "檢察官席", "title": "檢察官席", "robeText": "法袍鑲紫邊（檢察官黑袍紫紅滾邊）", "focus": {"cx": 226, "cy": 403, "zoom": 1.75}, "tagline": "代表國家與公益提起公訴，負起舉證被告犯罪事實超越合理懷疑的法定責任。", "spatialPoints": ["平面等高配置：檢察官席設於法檯下方平面，打破早期檢察官高坐法檯的威權舊制。", "對稱距離與被害人席：與右側辯護人席等距對稱，後方緊鄰「檢察事務官・告訴人席」。"], "trivia": "檢察官法袍滾邊為紫紅色；席位後方設有告訴人席，讓被害人及家屬能在庭上陳述意見。", "questions": ["檢察官跟法官有什麼不同？他們是同一邊的嗎？", "被害人開庭時可以親自向法官講話嗎？", "如果檢察官舉證不足，合議庭會怎麼判決？"], "media": {"photo_url": "https://interiormag-tw.com/upload/images/1_%E9%9B%99%E5%B1%A4%E6%B3%95%E6%AA%AF%E8%88%8745%E5%BA%A6%E8%A7%92%E7%9A%84%E6%AA%A2%E8%BE%AF%E5%B8%AD%E4%BD%8D%EF%BC%8C%E5%89%B5%E9%80%A0%E5%AF%A9%E5%88%A4%E6%B4%BB%E5%8B%95%E5%8D%80%E7%9A%84%E6%96%B0%E4%BA%92%E5%8B%95_%E6%96%B0%E5%8C%97%E5%9C%B0%E9%99%A2.jpg", "photo_caption": "新北地院國民法官法庭 45 度角檢察官席位配置", "photo_source": "台灣設計研究院／司法院", "video_id": "6tUBKEM-1Rg", "video_title": "司法院廣告｜90 秒看懂法官與檢察官職權分立（約 2 分半）", "video_desc": "司法院短片說明檢察官與法官的職權分立：檢察官負責提出證據說服合議庭，法官居中立立場主持審理。", "video_url": "https://www.youtube.com/watch?v=6tUBKEM-1Rg"}, "roles": [{"id": "prosecutor_role", "name": "公訴檢察官", "subtitle": "國家公益代表人・公訴舉證主導", "robeText": "法袍鑲紫邊（檢察官黑袍紫紅滾邊）", "svgPoint": {"x": 184, "y": 429}, "summary": "佩戴紫邊法袍的國家公益代表人，負責提起公訴、舉證犯罪事實超越合理懷疑，並進行交互詰問。", "qualification": "通過國家司法官特考並完成訓練任用之檢察官，依法獨立行使偵查與實行公訴職權。", "duties": ["開審陳述與起訴說明：以淺顯易懂的方式向國民法官說明起訴犯罪事實、時間軸與預計證明的爭點。", "主導舉證與交互詰問：聲請傳喚證人與鑑定人進行主詰問，提示物證，並對辯方證人進行反詰問。", "論告與具體求刑：彙整全案證據論證被告成立犯罪，並提出具體刑度建議與被害人量刑意見。"], "rightsAndObligations": "肩負「實質舉證責任」，若無法證明被告有罪即應判決無罪；同時負有客觀性義務，對被告有利與不利情形均應注意。", "interaction": "在法庭空間上與辯護律師平起平坐、等距對望，展現「當事人對等」；與身後的檢察事務官協作提示數位卷證。", "questions": ["檢察官法袍為什麼是紫紅色的滾邊？", "起訴狀一本主義下，檢察官開庭時要怎麼讓國民法官看懂證據？", "檢察官一定要幫被害人求處最重刑度嗎？"]}, {"id": "prosecutor_investigator", "name": "告訴人席（檢事官與被害人）", "subtitle": "公訴團隊輔助與被害人陳述區", "robeText": "檢事官著正式服裝・告訴人著日常便服", "svgPoint": {"x": 268, "y": 429}, "summary": "位於公訴檢察官身旁與後方，由檢察事務官協助整理提示卷證資料，或由被害人／告訴代理人陳述意見。", "qualification": "檢察事務官為國家考試及格之專業輔助人力；告訴人／被害人及其告訴代理人依《刑事訴訟法》入庭參與。", "duties": ["整理卷證與科技提示：檢察事務官操作法庭電子簡報、時間軸圖表與監視器畫面，輔助公訴檢察官舉證。", "告訴代理人法律陳述：律師擔任告訴代理人時，協助被害人整理法律意見並向合議庭陳述訴求。", "被害人及家屬意見陳述：被害人或家屬可於此席位聆聽審理，並依法聲請就科刑範圍與犯罪影響陳述意見。"], "rightsAndObligations": "被害人享有受通知到庭、受保護隔離（必要時）及在科刑辯論前表達心聲之訴訟參與權利。", "interaction": "緊鄰檢察官後方，與公訴檢察官保持密切聯繫，讓被害人聲音能透過合法程序傳達給合議庭。", "questions": ["被害人或家屬在國民法官法庭可以坐在哪裡？", "檢察事務官在開庭時主要負責什麼工作？", "被害人可以在量刑辯論時親自表達希望判多重嗎？"]}]}, {"id": "witness", "code": "證據陳述", "shortName": "證人／鑑定人席", "title": "證人／鑑定人席", "robeText": "一般便服或專業鑑定人員服裝", "focus": {"cx": 500, "cy": 404, "zoom": 1.75}, "tagline": "位於法庭正中央的焦點席位，透過具結宣誓與交互詰問還原案件客觀事實。", "spatialPoints": ["等腰三角形視線焦點：位於法庭中央，讓法檯、檢察官與辯護人皆能清楚觀察其神情與陳述。", "隔離保護機制：遇有恐懼或人身安全顧慮時，可聲請設置遮蔽隔板或視訊隔離訊問。"], "trivia": "證人作證前須朗讀結文並簽名具結；具結後故意虛偽陳述，將觸犯最重可處 7 年有期徒刑的偽證罪。", "questions": ["什麼是「交互詰問」？由檢察官還是律師先問？", "收到法院的證人傳票可以不去開庭嗎？", "證人作證如果會害怕被告報復，有什麼保護措施？"], "media": {"photo_url": "https://img.ltn.com.tw/Upload/news/600/2013/08/02/php6DLBCj.jpg", "photo_caption": "法庭中央證人席面向法檯並接受兩側檢辯詢問的視角", "photo_source": "臺灣地方法院法庭實景（自由時報資料照）", "video_id": "AGHUTCNoUZo", "video_title": "司法院影音｜民事訴訟證人篇（約 4 分鐘）", "video_desc": "司法院證人篇說明證人收到傳票出庭作證時的報到流程、具結義務與據實回答的注意事項。", "video_url": "https://www.youtube.com/watch?v=AGHUTCNoUZo"}, "roles": [{"id": "witness_role", "name": "證人", "subtitle": "親身見聞事實陳述者・具結作證", "robeText": "一般日常便服・作證前須朗讀具結文", "svgPoint": {"x": 451, "y": 422}, "summary": "經具結後就親身見聞事實作證，接受檢辯雙方交互詰問，負有據實陳述的法定義務。", "qualification": "除法律另有規定外，任何知悉案件事實之人皆有作證義務；未滿 16 歲或因精神障礙不解具結意義者免予具結。", "duties": ["到庭應訊與朗讀具結：依傳票準時到庭，作證前朗讀結文並簽名，擔保「當據實陳述，決無匿、飾、增、減」。", "就親身見聞事實作證：僅能就自己親眼所見、親耳所聞的客觀事實回答，不得憑個人猜測或道聽塗說作答。", "接受檢辯雙方交互詰問：先後接受傳喚方的「主詰問」與對造的「反詰問」，釐清記憶細節與可信度。"], "rightsAndObligations": "負有到庭義務與據實陳述義務（具結後作偽證最重可處 7 年徒刑）；若與被告有特定親屬關係或恐使自己受追訴，享有「拒絕證言權」，並可領取日費與旅費。", "interaction": "坐於法庭正中央焦點位置，正面朝向法檯，左右兩側分別面對檢察官與辯護律師的交互詰問。", "questions": ["證人作證時說謊「偽證罪」有多重？", "什麼情況下證人可以合法拒絕回答問題？", "去法院當證人可以請假和領車馬費嗎？"]}, {"id": "expert_witness", "name": "鑑定人", "subtitle": "科學專業知識與鑑定報告說明者", "robeText": "專業人員服裝或便服・須具結擔保公正誠實", "svgPoint": {"x": 549, "y": 422}, "summary": "具備專業知識技能之專家，就鑑定報告與專業意見向法庭說明並接受詰問，協助國民法官理解專業技術。", "qualification": "由法院或檢察官選任之具備特別知識經驗者（如法醫師、精神科醫師、心理師、鑑識專家或工程會計專家）。", "duties": ["執行科學檢驗與出具報告：運用專業學理與儀器進行勘驗分析，製作書面鑑定報告提交法庭。", "白話轉譯專業鑑定意見：出庭時以圖表與淺顯語言向國民法官說明死因、精神狀態或跡證鑑定結果。", "接受檢辯與合議庭詰問：就鑑定方法、學理依據與誤差範圍，接受檢察官、辯護人及合議庭的專業詰問。"], "rightsAndObligations": "作證前同樣須朗讀具結文擔保「必為公正誠實之鑑定」，享有請求鑑定報酬與必要費用之權利。", "interaction": "在國民法官法庭中扮演「科學翻譯官」角色，協助無專業背景的國民法官客觀評估鑑識證據的證明力。", "questions": ["「鑑定人」和一般「證人」有什麼不一樣？", "國民法官如果聽不懂法醫或精神科醫師的專業術語怎麼辦？", "檢察官和律師可以各自找不同的鑑定人出庭嗎？"]}]}, {"id": "defense", "code": "防禦保障", "shortName": "辯護人與被告席", "title": "辯護人與被告席", "robeText": "法袍鑲白邊（辯護律師黑袍白滾邊）", "focus": {"cx": 774, "cy": 403, "zoom": 1.75}, "tagline": "落實武器平等原則與無罪推定，守護被告受公平審判的憲法防禦權。", "spatialPoints": ["廢除犯人欄改為並肩同坐：被告與辯護律師並肩坐於右側，方便開庭中隨時低聲討論防禦策略。", "武器平等與避免先入為主：不將被告隔離於木欄內，避免國民法官產生未審先判的有罪印象。"], "trivia": "律師法袍滾邊為白色；國民法官審理案件屬強制辯護，無力委任律師時法院會指派公設或法扶辯護人。", "questions": ["律師明知被告可能犯罪，為什麼還要幫他辯護？", "被告在法庭上可以保持沉默不回答問題嗎？", "為什麼現在台灣法庭看不到關住被告的犯人欄？"], "media": {"photo_url": "https://cdn2.ettoday.net/images/2760/2760066.jpg", "photo_caption": "辯護人與被告席位望向法檯與證人席的防禦視角", "photo_source": "臺灣地方法院法庭實景（ETtoday新聞雲資料照）", "video_id": "cgyeNQZT-0M", "video_title": "司法院影音｜【法律教育動畫】法庭上的主角們：辯護人與檢審（約 2 分 46 秒）", "video_desc": "司法院動畫解析刑事法庭檢辯攻防，在強制辯護的國民法官案件中，辯護人會協助被告檢驗檢方證據並維護無罪推定。", "video_url": "https://www.youtube.com/watch?v=cgyeNQZT-0M"}, "roles": [{"id": "defendant_role", "name": "被告", "subtitle": "受無罪推定保護之訴訟當事人", "robeText": "穿著日常便服（在庭解除戒具、無囚服）", "svgPoint": {"x": 732, "y": 429}, "summary": "與律師並肩而坐，享有無罪推定、緘默權與最後陳述權，空間設計便利其隨時與律師低聲討論。", "qualification": "經檢察官依法提起公訴而進入審判程序之當事人，在判決有罪確定前一律受無罪推定保障。", "duties": ["行使防禦權與答辯：針對起訴犯罪事實為無罪或有罪答辯，並就對自己不利之證據進行辯明。", "決定是否陳述或行使緘默權：依不自證己罪原則，可自由決定回答問題或保持沉默。", "科刑辯論與最後陳述：在審判長諭知辯論終結前，享有向合議庭表達心聲的最後陳述機會。"], "rightsAndObligations": "享有「無罪推定原則」、「緘默權」（保持沉默不因此受不利益推論）、「受辯護人協助權」及「最後陳述權」。", "interaction": "現代台灣法庭廢除孤立的「犯人欄」，讓被告與辯護律師並肩同坐，且在庭時原則上解除手銬腳鐐，便利隨時與律師討論案情。", "questions": ["被告在法庭上保持沉默，會不會被國民法官直接當作有罪？", "為什麼在押被告進到法庭裡會解開手銬？", "開庭最後階段的「被告最後陳述」有多重要？"]}, {"id": "defense_counsel", "name": "辯護人（律師）", "subtitle": "憲法防禦權守護者・專業辯護", "robeText": "法袍鑲白邊（律師黑袍白滾邊）", "svgPoint": {"x": 816, "y": 429}, "summary": "佩戴白邊法袍站在被告身旁，為被告提供專業法律辯護、聲請調查有利證據並詰問證人。", "qualification": "通過國家律師高考並完成律訓登錄之執業律師（或法院指派之公設辯護人／法律扶助律師）。", "duties": ["為被告提供法律辯護：審查起訴證據是否合法取得，指出偵查瑕疵與合理懷疑，守護正當法律程序。", "聲請調查有利證據：提出對被告有利之物證、書證與證人，並透過反詰問檢驗檢方證詞可信度。", "量刑情狀辯論：呈現被告家庭背景、悔悟態度、賠償和解等量刑因子，爭取合理減刑或緩刑。"], "rightsAndObligations": "負有對當事人之忠誠與保密義務，並在國民法官案件（強制辯護案件）中確保被告獲得實質有效之辯護。", "interaction": "與被告並肩同坐以便開庭中隨時溝通；在空間與程序上與檢察官完全對等，共同在合議庭前進行言詞辯論。", "questions": ["國民法官案件如果被告沒錢請律師怎麼辦？", "辯護律師法袍的白色滾邊代表什麼意義？", "律師在庭上幫被告辯護，會不會被國民法官討厭？"]}]}, {"id": "gallery", "code": "公開監督", "shortName": "民眾旁聽席", "title": "民眾旁聽席", "robeText": "公民自由旁聽・無須穿著法袍", "focus": {"cx": 500, "cy": 595, "zoom": 1.55}, "tagline": "開放一般民眾、媒體記者與學術觀察員入座見證，落實陽光下的憲法公開審判原則。", "spatialPoints": ["法庭柵欄後方分區：以「法庭柵欄界線」劃分前方審判核心區與後方公開旁聽區。", "兼顧莊嚴與開放：維持審判核心區專注不受干擾，同時讓公民近距離見證司法運作。"], "trivia": "年滿 18 歲的一般民眾，開庭前攜帶身分證件換領旁聽證即可入庭旁聽（性侵害、少年或家事等依法不公開案件除外）。", "questions": ["去法院旁聽可以帶筆記本抄寫重點嗎？", "哪些案件會依法「不公開審理」禁止旁聽？", "一般民眾要怎麼查詢法院每天有哪些案件可以旁聽？"], "media": {"photo_url": "https://interiormag-tw.com/upload/images/5_%E8%A6%96%E8%A6%BA%E8%88%87%E7%A9%BA%E9%96%93%E9%85%8D%E7%BD%AE%E7%9A%84%E5%B7%A7%E6%80%9D%EF%BC%8C%E6%89%93%E9%80%A0%E6%B2%92%E6%9C%89%E5%A3%93%E8%BF%AB%E6%84%9F%E7%9A%84%E6%B3%95%E5%BA%AD%E7%A9%BA%E9%96%93_%E9%AB%98%E9%9B%84%E5%9C%B0%E9%99%A2.jpg", "photo_caption": "從國民法官法庭旁聽席木門望向主法檯的公開旁聽視角", "photo_source": "高雄地院國民法官法庭實景（台灣設計研究院／司法院）", "video_id": "osz0fFFNM_I", "video_title": "司法院影音｜國民法官法庭空間設計正式亮相", "video_desc": "司法院開箱國民法官法庭空間設計，帶你從旁聽席視角看圓弧主法檯與保護國民法官隱私的空間規劃。", "video_url": "https://www.youtube.com/watch?v=osz0fFFNM_I"}, "roles": [{"id": "public_observer", "name": "一般旁聽民眾", "subtitle": "公民司法見證者・公開審判基石", "robeText": "便服入庭・須憑證換領旁聽證", "svgPoint": {"x": 412, "y": 610}, "summary": "年滿 18 歲或經許可之國民可自由旁聽，透過親眼見證法院審理過程，落實憲法公開審判原則。", "qualification": "年滿 18 歲之民眾（未滿 18 歲者須經審判長許可或由成年人陪同），開庭前攜帶國民身分證等證件至法院登記換領旁聽證。", "duties": ["衣著整潔並配合安全檢查：進入法院與法庭前配合安檢，禁止攜帶危險物品或影響秩序之標語。", "維持法庭莊嚴與肅靜：入庭後關閉手機震動與鈴聲，開庭中保持安靜、不交頭接耳或飲食。", "尊重國民法官與當事人隱私：嚴禁拍攝國民法官容貌或未經許可錄音錄影，保障審判獨立不受干擾。"], "rightsAndObligations": "享有憲法保障之旁聽見證權利（依法不公開案件除外），同時須遵守《法庭旁聽規則》，違規經勸阻不聽者審判長得命其退出法庭。", "interaction": "位於「法庭柵欄界線」後方，既能完整聽見法庭內所有攻防與陳述，又不會干擾前方訴訟程序進行。", "questions": ["國民法官案件因為很熱門，旁聽座位滿了怎麼辦？", "旁聽時可以帶水進去喝，或是用平板電腦做筆記嗎？", "為什麼旁聽國民法官案件時特別禁止拍攝國民法官？"]}, {"id": "media_observer", "name": "媒體記者與觀察席", "subtitle": "新聞第四權監督與學術觀察區", "robeText": "佩戴記者證與法院核發之旁聽證", "svgPoint": {"x": 588, "y": 610}, "summary": "新聞媒體與學術觀察員旁聽記錄，受法庭錄音錄影與攝影規範約束，傳遞客觀審判資訊給社會大眾。", "qualification": "各新聞媒體採訪記者、法學研究者或司法觀察團體成員，依《法庭旁聽規則》換證入庭。", "duties": ["旁聽記錄與客觀平衡報導：如實傳達檢辯雙方攻防論點與法院裁定理由，避免未審先判之標籤化報導。", "遵守法庭錄音錄影與攝影規範：開庭期間禁止在法庭內攝影、錄影、錄音或直播，僅能於院方指定之採訪區採訪。", "嚴守個資與隱私保護紅線：依法不得揭露性侵害被害人、少年事件當事人及國民法官之姓名與足資識別身分資訊。"], "rightsAndObligations": "享有新聞採訪與公共監督自由，但須嚴格遵守《國民法官法》第 40 條等禁止揭露國民法官身分之強制規定。", "interaction": "重大矚目案件時法院常另設「延伸法庭（視訊轉播室）」與媒體席，讓記者能完整記錄並向社會大眾解說司法判決意涵。", "questions": ["新聞記者在開庭時可以在法庭裡面拍照或開直播嗎？", "如果媒體報導洩漏國民法官的身分會有什麼法律責任？", "什麼是重大案件時法院開放的「延伸法庭」？"]}]}]}, {"id": "civil", "name": "民事法庭", "lead": "民", "subtitle": "處理租屋押金、借貸欠款、車禍賠償等私人糾紛", "zones": [{"id": "bench", "code": "審判核心", "shortName": "法檯", "title": "法檯（審判長／法官）", "robeText": "法袍鑲藍邊（法官黑袍藍滾邊）", "focus": {"cx": 500, "cy": 179, "zoom": 1.55}, "tagline": "主持民事開庭程序、整理雙方爭執焦點、調查證據，最後依法作出民事判決或促成和解。", "spatialPoints": ["獨任或合議審理：小額與簡易民事案件多由 1 位法官獨任審理；重大通常案件則由 3 位法官合議。", "中立聽審與試行和解：民事訴訟尊重當事人處分權，法官常於庭上詢問雙方有無調解或和解意願。"], "trivia": "民事法庭沒有國民法官參與，也不用擔心起訴犯罪；租屋押金等小額案件可透過簡易或小額訴訟快速處理。", "questions": ["民事法官和審判長有什麼不同？", "開庭時法官問要不要調解，是不是代表會判輸？"], "media": {"photo_url": "https://images.chinatimes.com/newsphoto/2020-03-12/656/20200312004205.jpg", "photo_caption": "從法檯席位望向民事法庭內與旁聽席的審判視角", "photo_source": "臺灣法院法庭實景（中時新聞網資料照）", "video_id": "IOqXFsO3-FQ", "video_title": "司法院影音｜【法律教育動畫】法袍顏色與法庭人員（約 2 分 04 秒）", "video_desc": "司法院動畫帶你從法袍領口顏色分辨法官、檢察官、律師與書記官，快速看懂法官在庭上的主持角色。", "video_url": "https://www.youtube.com/watch?v=IOqXFsO3-FQ"}, "roles": [{"id": "civil_judge", "name": "審判長／法官", "subtitle": "民事程序主持者・中立裁判", "robeText": "法袍鑲藍邊（司法官黑袍藍滾邊）", "svgPoint": {"x": 500, "y": 152}, "summary": "主持言詞辯論、確認雙方「訴之聲明」與爭點，依雙方提出的證據認定事實並判決。", "qualification": "通過國家司法官特考之現任職業法官。", "duties": ["確認身分與訴之聲明：開庭先核對原告與被告身分，確認原告具體請求的金額或行為。", "整理爭點與調查證據：釐清雙方同意與不同意的事實，依序調查契約、轉帳紀錄或證人證詞。", "試行和解與宣判：適時詢問雙方是否願意和解，若無法和解則於辯論終結後宣判。"], "rightsAndObligations": "依自由心證與民事舉證責任分配原則審判，對當事人未主張之事實原則上不主動代為調查。", "interaction": "引導原告與被告依序向法官陳述，避免雙方在庭上直接對罵或打斷彼此發言。", "questions": ["開庭時要怎麼稱呼法官？", "小額訴訟跟一般民事訴訟差在哪裡？"]}]}, {"id": "clerk", "code": "程序紀錄", "shortName": "書記官與通譯席", "title": "書記官與通譯席", "robeText": "法袍鑲黑邊（書記官）／褐邊（通譯）", "focus": {"cx": 500, "cy": 289, "zoom": 1.75}, "tagline": "即時記錄民事言詞辯論筆錄，並提供台語、客語、原住民族語、手語或外語翻譯協助。", "spatialPoints": ["筆錄同步顯示螢幕：坐在原告、被告席時，都能透過桌前螢幕即時看到書記官打出的筆錄重點。", "語言無障礙：需要台語、客語或手語通譯時，可於開庭前向書記官或法院聲請安排。"], "trivia": "民事法庭同樣設有筆錄同步螢幕，開庭講完重點後可看看螢幕是否正確記錄了你的意思。", "questions": ["開庭講太快書記官來不及記怎麼辦？", "長輩只會說台語或客語可以申請通譯嗎？"], "media": {"photo_url": "https://www.lepenseur.com.tw/image/catalog/lepenseur/post_img/news/news-article-903.jpg", "photo_caption": "法檯下方左側書記官席位與右側通譯席位配置", "photo_source": "臺灣法院法庭實景（司法院／立法院相關報導）", "video_id": "F5g2engFuvU", "video_title": "司法院影音｜科技法庭 效率與透明（約 2 分 13 秒）", "video_desc": "介紹司法院科技法庭語音辨識與數位紀錄，協助書記官更精準即時地記錄開庭過程與製作筆錄。", "video_url": "https://www.youtube.com/watch?v=F5g2engFuvU"}, "roles": [{"id": "civil_clerk", "name": "書記官", "subtitle": "民事言詞辯論筆錄製作與行政聯繫", "robeText": "法袍鑲黑邊（書記官黑袍黑滾邊）", "svgPoint": {"x": 436, "y": 302}, "summary": "全程記錄開庭經過與法官諭知事項，並處理開庭通知書與判決書正本寄送。", "qualification": "通過國家司法特考書記官類科之公務人員。", "duties": ["製作言詞辯論筆錄：記錄雙方當事人的主張、提出之證據與法官指示的補正期限。", "協助文書收發與閱卷：受理書狀遞交，並辦理當事人聲請閱覽卷宗事宜。", "寄發通知書與判決書：於庭後寄送開庭期日通知與正式裁判書類。"], "rightsAndObligations": "忠實記載開庭要旨；若通知書上有承辦股別與分機，開庭前有程序疑問可致電書記官詢問。", "interaction": "坐於法檯下方，協助審判長整理卷宗與核對雙方提交的證據清單。", "questions": ["收到開庭通知找不到法庭怎麼辦？", "筆錄之後可以申請影印嗎？"]}, {"id": "civil_interpreter", "name": "通譯", "subtitle": "方言、外語與手語溝通橋樑", "robeText": "法袍鑲褐邊（通譯黑袍褐滾邊）", "svgPoint": {"x": 564, "y": 302}, "summary": "協助語言不同或聽語障的當事人與證人進行雙向翻譯，確保每個人都能聽懂程序並充分表達。", "qualification": "法院專任或特約多語／手語專業通譯人員。", "duties": ["傳譯雙方陳述：將當事人或證人的台語、客語、原住民族語、外語或手語忠實翻譯給法官。", "傳達法官諭知：將法官詢問的爭點與程序說明翻譯讓當事人確實理解。", "協助具結程序：在證人或當事人簽名確認時協助說明內容。"], "rightsAndObligations": "依法具結擔保公正誠實翻譯，維護程序公平。", "interaction": "與書記官同列法檯下方，支援全場語言溝通。", "questions": ["開庭前多久要申請通譯？", "申請法院通譯需要另外付費嗎？"]}]}, {"id": "prosecutor", "code": "提起訴訟", "shortName": "原告席", "title": "原告席", "robeText": "當事人便服／訴訟代理人（律師鑲白邊）", "focus": {"cx": 226, "cy": 403, "zoom": 1.75}, "tagline": "主動向法院提起民事訴訟、請求對方履行義務或賠償損害的一方（例如請求退還押金的房客）。", "spatialPoints": ["與被告席平起平坐：民事法庭左側為原告席，與右側被告席對稱配置，雙方地位完全平等。", "不強制請律師：一、二審民事訴訟（尤其簡易或小額）一般民眾可親自出庭說明。"], "trivia": "民事訴訟由原告先說明「我要請求什麼」（訴之聲明）及理由，並對自己主張的事實負起舉證責任。", "questions": ["原告開庭要先說什麼？", "沒請律師自己出庭要準備什麼資料？"], "media": {"photo_url": "https://cdn2.ettoday.net/images/2760/2760066.jpg", "photo_caption": "原告／訴訟代理人席側望向法檯與對造的視角", "photo_source": "臺灣地方法院法庭實景（ETtoday新聞雲資料照）", "video_id": "mx7iLqS5Ymo", "video_title": "司法院影音｜民事訴訟原告篇（國語版）", "video_desc": "司法院專為民事原告拍攝的說明影片，講解收到開庭通知後如何報到、說明請求與提出證據。", "video_url": "https://www.youtube.com/watch?v=mx7iLqS5Ymo"}, "roles": [{"id": "civil_plaintiff", "name": "原告／訴訟代理人", "subtitle": "主張權利並提出證據的一方", "robeText": "當事人便服／律師著白邊法袍", "svgPoint": {"x": 226, "y": 429}, "summary": "向法院請求裁判的一方，須清楚說明請求金額與事實經過，並依序提出契約、收據、對話截圖等證據。", "qualification": "具備當事人能力之個人或公司法人，亦可委任律師或符合資格之親屬擔任訴訟代理人。", "duties": ["陳述訴之聲明與事實：向法官清楚說明請求對方賠償或給付的具體內容與計算方式。", "負起舉證責任：提出租約、匯款紀錄、照片或通訊紀錄等書證／物證支持自己的主張。", "回應對方抗辯與評估調解：針對被告的說法提出反駁或補充說明，並評估是否接受調解方案。"], "rightsAndObligations": "有權利請求法院調查證據，但若無故不到庭，可能視為合意停止訴訟或面臨對自己不利的裁判。", "interaction": "面對法官說明主張，不需與被告席直接爭吵；所有資料均應製作影本一份給法院、一份給對造。", "questions": ["證據影本要準備幾份？", "原告開庭緊張忘記講重點怎麼辦？"]}]}, {"id": "witness", "code": "證據陳述", "shortName": "證人席", "title": "證人席", "robeText": "一般日常便服・作證前須具結", "focus": {"cx": 500, "cy": 404, "zoom": 1.75}, "tagline": "位於法庭正中央，由親眼所見或親耳所聞的第三人到庭作證，協助釐清事實真相。", "spatialPoints": ["庭外等候傳喚：證人通常先在法庭外等候，輪到自己作證時才由法警引導進入證人席。", "具結保證實話：作證前須朗讀結文並簽名，保證不說謊、不隱瞞。"], "trivia": "不知道的事情就誠實回答「不知道」或「忘記了」，千萬不要憑猜測回答！", "questions": ["證人一定要具結嗎？", "證人可以只講聽別人轉述的事嗎？"], "media": {"photo_url": "https://img.ltn.com.tw/Upload/news/600/2013/08/02/php6DLBCj.jpg", "photo_caption": "法庭中央證人席與面向法檯的應訊視角", "photo_source": "臺灣地方法院法庭實景（自由時報資料照）", "video_id": "AGHUTCNoUZo", "video_title": "司法院影音｜民事訴訟證人篇（約 4 分鐘）", "video_desc": "司法院證人篇說明證人收到傳票出庭作證時的報到流程、具結義務與據實回答的注意事項。", "video_url": "https://www.youtube.com/watch?v=AGHUTCNoUZo"}, "roles": [{"id": "civil_witness", "name": "證人", "subtitle": "親身見聞事實說明者", "robeText": "一般日常便服・作證前須朗讀具結文", "svgPoint": {"x": 500, "y": 422}, "summary": "依傳票到庭說明親身見聞的事實，回答法官及原告、被告雙方的提問。", "qualification": "知道案件相關事實的第三人（例如現場目擊者、租屋點交陪同人）。", "duties": ["朗讀結文具結：依程序朗讀結文並簽名，確認了解偽證罪的法律責任。", "據實回答提問：就親眼看到、親耳聽到的事實客觀作答，不加油添醋。", "確認筆錄並領取旅費：作證完畢確認筆錄無誤後，可依規定向法院請領證人日費與旅費。"], "rightsAndObligations": "有到庭作證與據實陳述義務；若有特定親屬關係可依法主張拒絕證言。", "interaction": "坐在法庭中央面對法檯，依審判長指示依序回答原告、被告與法官的問題。", "questions": ["當證人可以向法院領交通費嗎？", "老闆不准假去當證人怎麼辦？"]}]}, {"id": "defense", "code": "答辯防禦", "shortName": "被告席", "title": "被告席", "robeText": "當事人便服／訴訟代理人（律師鑲白邊）", "focus": {"cx": 774, "cy": 403, "zoom": 1.75}, "tagline": "被原告提起民事訴訟的一方（例如被請求返還押金的房東），可在庭上說明理由並提出反證。", "spatialPoints": ["平等答辯地位：民事被告不是「犯罪嫌疑人」，與原告在法庭上立於完全平等的地位。", "準時到庭避免一造辯論：收到合法通知若無故不到庭，法官可能會依原告現有資料直接審理判決。"], "trivia": "即使不同意原告的說法，也不要在庭上對原告咆哮或插嘴，應等法官點名後再清楚反駁並附上反證。", "questions": ["被告不同意原告的金額怎麼辦？", "被告收到開庭通知沒去會怎樣？"], "media": {"photo_url": "https://img.ltn.com.tw/Upload/news/600/2013/08/02/php6DLBCj.jpg", "photo_caption": "民事被告席與原告、證人席位相對位置實景", "photo_source": "臺灣地方法院法庭實景（自由時報資料照）", "video_id": "8X07NRDPp0M", "video_title": "司法院影音｜民事訴訟被告篇（國語版）", "video_desc": "司法院專為民事被告拍攝的說明影片，說明被告如何到庭答辯、提出反證以及未到庭的法律效果。", "video_url": "https://www.youtube.com/watch?v=8X07NRDPp0M"}, "roles": [{"id": "civil_defendant", "name": "被告／訴訟代理人", "subtitle": "提出答辯與反證的一方", "robeText": "當事人便服／律師著白邊法袍", "svgPoint": {"x": 774, "y": 429}, "summary": "針對原告的主張提出答辯狀與反證，說明為何不同意請求或金額應予扣減的理由。", "qualification": "被列為被告之個人或法人，亦可委任律師或符合資格之代理人出庭。", "duties": ["提出答辯理由：說明原告請求不成立的原因（例如已清償、屋況確實損壞等）。", "提出反證與清單：整理修繕估價單、照片或付款證明等資料呈交法官。", "準時出庭或事先請假：若無法出席開庭，應提早遞交書狀請假，避免遭一造辯論判決。"], "rightsAndObligations": "享有充分答辯與閱覽原告所提證據的權利。", "interaction": "向法官陳述己見，可提出願意折衷調解的條件。", "questions": ["被告開庭前要先寫答辯狀嗎？", "如果其實欠一部分錢，可以當庭談分期嗎？"]}]}, {"id": "gallery", "code": "公開監督", "shortName": "旁聽席", "title": "旁聽席", "robeText": "一般民眾自由旁聽・禁止錄音錄影", "focus": {"cx": 500, "cy": 595, "zoom": 1.55}, "tagline": "位於法庭欄杆後方，開放一般民眾旁聽公開審理的民事案件（家事、兒少等依法不公開案件除外）。", "spatialPoints": ["欄杆區隔秩序：旁聽席設於木質欄杆後方，親友或一般民眾均可安靜入座旁聽。", "手機靜音且禁止攝錄：進入法庭前手機務必關靜音，嚴禁拍照、錄音、錄影。"], "trivia": "許多人第一次自己開民事庭前，會先到法院的公開民事庭旁聽 15 分鐘，就能立刻熟悉報到與發言節奏！", "questions": ["家事法庭或離婚案件也能去旁聽嗎？", "旁聽席可以用紙筆做筆記嗎？"], "media": {"photo_url": "https://www.taedp.org.tw/sites/default/files/u374/20210329172556764613.jpeg", "photo_caption": "從旁聽席後方望向法檯與審理區的公開旁聽視角", "photo_source": "臺灣法院旁聽席實景（台灣廢除死刑推動聯盟資料照）", "video_id": "be_5xX7XJHA", "video_title": "司法院影音｜民事事件與公開審理（約 2 分 06 秒）", "video_desc": "司法院民事事件簡介，帶你了解民事紛爭進入法院公開審理的基本樣貌與旁聽秩序。", "video_url": "https://www.youtube.com/watch?v=be_5xX7XJHA"}, "roles": [{"id": "civil_gallery", "name": "旁聽民眾", "subtitle": "公開審理見證者", "robeText": "便服入庭・遵守安靜與禁錄規定", "svgPoint": {"x": 500, "y": 610}, "summary": "依法公開審理的民事案件皆可自由旁聽，開庭時須保持安靜、關閉手機鈴聲並禁止錄音錄影。", "qualification": "一般民眾（依法不公開案件除外）。", "duties": ["手機轉靜音或關機：避免開庭中鈴響干擾審理。", "禁止錄音、錄影與拍照：未經審判長許可不得使用任何攝錄設備。", "保持安靜與尊重秩序：不得在旁聽席鼓掌、喧嘩或對當事人插話。"], "rightsAndObligations": "可攜帶紙筆安靜紀錄，作為學習或認識法院程序之參考。", "interaction": "位於欄杆後方安靜旁聽，不得向法庭內當事人示意或傳遞訊息。", "questions": ["陪朋友去開民事庭，我可以坐到他旁邊嗎？"]}]}]}, {"id": "criminal", "name": "刑事法庭", "lead": "刑", "subtitle": "審理檢察官起訴的犯罪案件，確認被告是否構成犯罪", "zones": [{"id": "bench", "code": "審判核心", "shortName": "法檯", "title": "法檯（審判長／法官）", "robeText": "法袍鑲藍邊（法官黑袍藍滾邊）", "focus": {"cx": 500, "cy": 179, "zoom": 1.55}, "tagline": "獨立審理刑事案件，依「無罪推定」與「證據裁判」原則，公正判斷被告是否有罪及刑度。", "spatialPoints": ["中立審判者：法官只依在法庭上合法調查過的證據認定事實，不會自行代檢察官蒐證。", "法袍藍滾邊：三位法官合議時由審判長坐中央主持程序，獨任審理則為一位法官。"], "trivia": "在判決有罪確定之前，法律一律推定被告無罪；如果檢察官的證據無法排除合理懷疑，法官就必須判無罪。", "questions": ["刑事法官也會主動幫檢察官搜證嗎？", "什麼是「無罪推定」原則？"], "media": {"photo_url": "https://images.chinatimes.com/newsphoto/2020-03-12/656/20200312004205.jpg", "photo_caption": "從法檯席位望向檢辯雙方與旁聽席的審判視角", "photo_source": "臺灣法院法庭實景（中時新聞網資料照）", "video_id": "IOqXFsO3-FQ", "video_title": "司法院影音｜【法律教育動畫】法袍顏色與法庭人員（約 2 分 04 秒）", "video_desc": "司法院動畫介紹法官與各司法人員法袍顏色及分工，幫助你辨識坐在法檯中央的審判長與法官。", "video_url": "https://www.youtube.com/watch?v=IOqXFsO3-FQ"}, "roles": [{"id": "crim_judge", "name": "審判長／法官", "subtitle": "中立裁判者・程序保障把關", "robeText": "法袍鑲藍邊（司法官黑袍藍滾邊）", "svgPoint": {"x": 500, "y": 152}, "summary": "居於中立第三者立場主持審判、指揮交互詰問並裁決證據能力，依法作出有罪或無罪判決。", "qualification": "通過國家司法官特考之現任職業法官。", "duties": ["告知被告權利：開庭時依法告知被告得保持緘默、得選任辯護人與請求調查有利證據。", "主持證據調查與詰問：確保檢辯雙方在公平程序下進行交互詰問與言詞辯論。", "依法裁判：依嚴格證明法則認定事實，並於量刑時審酌犯罪情狀與犯後態度。"], "rightsAndObligations": "獨立審判不受任何干涉，須遵守無罪推定與罪疑惟輕原則。", "interaction": "中立聽取檢察官與被告、辯護人攻防，不偏袒任何一方。", "questions": ["刑事法官和檢察官是同一個單位嗎？", "如果證據不夠明確，法官會怎麼判？"]}]}, {"id": "clerk", "code": "程序紀錄", "shortName": "書記官與通譯席", "title": "書記官與通譯席", "robeText": "法袍鑲黑邊（書記官）／褐邊（通譯）", "focus": {"cx": 500, "cy": 289, "zoom": 1.75}, "tagline": "製作具法律效力的刑事審判筆錄，並透過通譯與法警保障訴訟溝通與法庭安全。", "spatialPoints": ["筆錄為上訴審查依據：檢察官、被告與證人的每一句重要陳述都會記載於審判筆錄。", "保障語言與聽語障權益：通譯協助外語、方言或手語溝通，確保被告聽懂所有指控。"], "trivia": "當事人或辯護人若發現筆錄記載與原意不符，可以當庭向審判長請求更正筆錄。", "questions": ["筆錄出錯可以當場要求修改嗎？", "聽障人士或外籍被告出庭會有通譯嗎？"], "media": {"photo_url": "https://www.lepenseur.com.tw/image/catalog/lepenseur/post_img/news/news-article-903.jpg", "photo_caption": "法檯下方左側書記官席位與右側通譯席位及審判筆錄設備", "photo_source": "臺灣法院法庭實景（司法院／立法院相關報導）", "video_id": "YJgE7MKwblU", "video_title": "司法院影音｜刑事訴訟被告篇（手語傳譯版）", "video_desc": "司法院手語傳譯版刑事說明影片，示範法院如何透過通譯與手語翻譯保障聽語障及多語人士的訴訟權。", "video_url": "https://www.youtube.com/watch?v=YJgE7MKwblU"}, "roles": [{"id": "crim_clerk", "name": "書記官", "subtitle": "刑事審判筆錄製作", "robeText": "法袍鑲黑邊（書記官黑袍黑滾邊）", "svgPoint": {"x": 436, "y": 302}, "summary": "詳細記錄訊問、詰問與辯論內容，並管理全案卷宗與證物清單。", "qualification": "通過國家司法特考書記官類科之公務人員。", "duties": ["製作審判筆錄：即時記錄檢辯攻防、證人證詞與法官諭知。", "辦理具結與簽名確認：請證人具結並請當事人於庭末確認筆錄。", "整理卷證與送達判決：協助寄發傳票與刑事判決書。"], "rightsAndObligations": "忠實記錄程序經過，確保審判透明可受檢驗。", "interaction": "配合審判長指揮記錄，供檢辯雙方當庭確認螢幕筆錄。", "questions": ["刑事法庭開庭會全程錄音錄影嗎？"]}, {"id": "crim_interpreter", "name": "通譯與法警", "subtitle": "多語傳譯與法庭戒護安全", "robeText": "法袍鑲褐邊（通譯）／深藍制服（法警）", "svgPoint": {"x": 564, "y": 302}, "summary": "通譯保障語言不通或聽語障被告的防禦權；法警維持法庭安全與執行戒護。", "qualification": "法院專任或特約通譯人員；經司法特考任用之法警。", "duties": ["即時翻譯指控與答辯：協助被告與證人理解庭上對話。", "維持法庭秩序與安全：法警負責安全檢查與維持審理秩序。", "戒護與傳遞證物：依法戒護在押被告並協助傳遞物證。"], "rightsAndObligations": "通譯須具結公正翻譯；法警依法執行安全勤務。", "interaction": "串聯法庭各方溝通與安全動線。", "questions": ["刑事案件被告聽不懂國語怎麼辦？"]}]}, {"id": "prosecutor", "code": "公訴追訴", "shortName": "檢察官席", "title": "檢察官席", "robeText": "法袍鑲紫邊（檢察官黑袍紫紅滾邊）", "focus": {"cx": 226, "cy": 403, "zoom": 1.75}, "tagline": "代表國家追訴犯罪，在法庭上說明起訴事實並負起證明被告有罪的舉證責任。", "spatialPoints": ["控訴者定位：檢察官在法庭上與辯護律師等距對坐，並由檢察官負起證明犯罪的責任。", "被害人意見表達：被害人可透過告訴代理人或經傳喚到庭說明受害經過與量刑意見。"], "trivia": "檢察官隸屬行政院法務部體系，負責偵查與起訴；法官隸屬司法院體系，負責中立審判，兩者職權完全分立。", "questions": ["檢察官和法官的差別是什麼？", "檢察官一定要證明被告有罪嗎？"], "media": {"photo_url": "https://cdn2.ettoday.net/images/2760/2760066.jpg", "photo_caption": "檢察官席側望向法檯與證人席的控方視角", "photo_source": "臺灣地方法院法庭實景（ETtoday新聞雲資料照）", "video_id": "6tUBKEM-1Rg", "video_title": "司法院廣告｜檢察官與法官哪裡不一樣（約 2 分半）", "video_desc": "司法院短片以 90 秒對比法官與檢察官的職權差異，看懂檢察官在刑事法庭負責追訴與舉證的定位。", "video_url": "https://www.youtube.com/watch?v=6tUBKEM-1Rg"}, "roles": [{"id": "crim_prosecutor", "name": "檢察官", "subtitle": "代表國家實行公訴", "robeText": "法袍鑲紫邊（檢察官黑袍紫紅滾邊）", "svgPoint": {"x": 226, "y": 429}, "summary": "說明起訴犯罪事實、提出證據並進行交互詰問，最後於辯論階段論告與求刑。", "qualification": "通過國家司法官特考並完成訓練任用之檢察官。", "duties": ["陳述起訴要旨：說明起訴書記載的犯罪時間、地點與法條。", "舉證與詰問：提出物證、書證與傳喚證人證明犯罪事實。", "論告與求刑：辯論終結前彙整證據說明犯罪成立並建議刑度。"], "rightsAndObligations": "負實質舉證責任，同時依法應注意對被告有利及不利之證據。", "interaction": "與右側辯護人對等攻防，並向法檯上的法官提出證據調查聲請。", "questions": ["起訴後開庭的檢察官跟偵查時是同一位嗎？"]}]}, {"id": "witness", "code": "證據陳述", "shortName": "證人席", "title": "證人席", "robeText": "一般日常便服・作證前須具結", "focus": {"cx": 500, "cy": 404, "zoom": 1.75}, "tagline": "目擊者、被害人或鑑定人在證人席接受檢辯雙方交互詰問，協助法院還原事實經過。", "spatialPoints": ["交互詰問焦點：坐於法庭正中央，先後回答傳喚方與他方的提問。", "被害人保護：若被害人擔心與被告正面對質，可依法聲請隔離訊問或指認屏障。"], "trivia": "被害人有時也會以證人身分坐上證人席說明經過，作證前同樣會依法辦理具結。", "questions": ["被害人也會坐證人席嗎？", "證人害怕面對被告可以隔離作證嗎？"], "media": {"photo_url": "https://img.ltn.com.tw/Upload/news/600/2013/08/02/php6DLBCj.jpg", "photo_caption": "法庭中央證人席接受檢辯詢問的視角", "photo_source": "臺灣地方法院法庭實景（自由時報資料照）", "video_id": "7VG01FN0j1s", "video_title": "司法院影音｜刑事訴訟被害人篇（國語版）", "video_desc": "司法院刑事訴訟被害人篇，說明被害人或證人出庭陳述經過時的保護機制與作證注意事項。", "video_url": "https://www.youtube.com/watch?v=7VG01FN0j1s"}, "roles": [{"id": "crim_witness", "name": "證人／被害人", "subtitle": "親身見聞與受害經過陳述", "robeText": "一般日常便服・依法具結", "svgPoint": {"x": 500, "y": 422}, "summary": "就親眼見聞之犯罪經過據實回答檢察官、辯護人及法官的提問。", "qualification": "知悉案件事實之證人或出庭作證之被害人。", "duties": ["具結並據實陳述：就親身經歷的事實誠實作答。", "接受交互詰問：分別回答主詰問與反詰問。", "聲請隔離保護（必要時）：依法請求遮蔽或視訊作證。"], "rightsAndObligations": "負據實陳述義務，享有拒絕證言權（符合法定要件時）與受保護權利。", "interaction": "位於檢辯雙方與法檯中央，協助法庭發現真實。", "questions": ["刑事案件收到證人傳票不去會怎樣？"]}]}, {"id": "defense", "code": "防禦保障", "shortName": "辯護人與被告席", "title": "辯護人與被告席", "robeText": "法袍鑲白邊（辯護律師）／日常便服（被告）", "focus": {"cx": 774, "cy": 403, "zoom": 1.75}, "tagline": "保障被告受無罪推定、保持緘默及選任辯護人的基本訴訟權利，落實正當法律程序。", "spatialPoints": ["並肩同坐無犯人欄：被告與辯護人並肩坐在右側，方便開庭中隨時低聲溝通。", "強制辯護與法扶資源：重大案件或經濟弱勢被告可由法院指定公設辯護人或申請法律扶助。"], "trivia": "被告沒有義務證明自己有罪或無罪，可以保持緘默，也可透過律師檢視檢方證據是否合法。", "questions": ["被告可以不說話保持沉默嗎？", "請不起律師怎麼辦？"], "media": {"photo_url": "https://cdn2.ettoday.net/images/2760/2760066.jpg", "photo_caption": "辯護人與被告席側望向法檯與庭內席位的辯方視角", "photo_source": "臺灣地方法院法庭實景（ETtoday新聞雲資料照）", "video_id": "5iZA1J3qgy4", "video_title": "司法院影音｜刑事訴訟被告篇（國語版）", "video_desc": "司法院刑事訴訟被告篇，說明被告收到傳票後的報到流程，以及無罪推定與保持緘默等基本權益。", "video_url": "https://www.youtube.com/watch?v=5iZA1J3qgy4"}, "roles": [{"id": "crim_defendant", "name": "被告", "subtitle": "受無罪推定與緘默權保障", "robeText": "穿著日常便服（在庭原則解除戒具）", "svgPoint": {"x": 732, "y": 429}, "summary": "被檢察官起訴的一方，享有無罪推定、保持緘默、請求調查有利證據與最後陳述權。", "qualification": "經檢察官提起公訴之當事人。", "duties": ["核對人別與答辯：確認身分並對起訴事實表明立場。", "行使緘默權或陳述：自由決定是否回答問題。", "最後陳述：於辯論終結前向法官表達最後意見。"], "rightsAndObligations": "享無罪推定、緘默權、受辯護權及閱卷權（透過辯護人）。", "interaction": "與辯護人並肩同坐，隨時討論防禦方向。", "questions": ["被告保持沉默法官會直接判有罪嗎？"]}, {"id": "crim_defender", "name": "辯護人（律師）", "subtitle": "維護被告合法訴訟權益", "robeText": "法袍鑲白邊（律師黑袍白滾邊）", "svgPoint": {"x": 816, "y": 429}, "summary": "協助被告閱卷、指出檢方證據疑點、詰問證人並進行無罪或量刑辯護。", "qualification": "執業律師、公設辯護人或法扶律師。", "duties": ["檢視證據合法性：把關偵查程序是否合法。", "交互詰問與舉證：詰問證人並提出有利被告之證據。", "量刑辯護：提出和解、悔意等情狀爭取適當判決。"], "rightsAndObligations": "忠誠維護被告法定程序權益與防禦權。", "interaction": "與被告並肩同坐，在程序上與檢察官對等攻防。", "questions": ["什麼情況下法院會指派公設辯護人？"]}]}, {"id": "gallery", "code": "公開監督", "shortName": "旁聽席", "title": "旁聽席", "robeText": "一般民眾自由旁聽・禁止攝錄", "focus": {"cx": 500, "cy": 595, "zoom": 1.55}, "tagline": "供一般民眾或被害人家屬旁聽審理過程的區域，使刑事司法審判公開透明。", "spatialPoints": ["欄杆後方公開旁聽：依法不公開案件（如部分性侵害或少年案件）除外，民眾皆可入座旁聽。", "嚴守旁聽秩序：手機務必關靜音，禁止拍照、錄音、錄影或出聲干預審判。"], "trivia": "進入刑事法庭前通常需經過安檢門並配合檢查隨身包包，確保庭內人員安全。", "questions": ["旁聽席可以帶水進去喝嗎？", "哪些刑事案件不開放旁聽？"], "media": {"photo_url": "https://www.taedp.org.tw/sites/default/files/u374/20210329172556764613.jpeg", "photo_caption": "從旁聽席後方望向審理區的公開旁聽視角", "photo_source": "臺灣法院旁聽席實景（台灣廢除死刑推動聯盟資料照）", "video_id": "xEClD17CBIA", "video_title": "司法院影音｜法庭環境、安檢與席位介紹", "video_desc": "司法院實境介紹法院安檢、報到流程與法庭內人員席位配置，讓你進法庭旁聽前先熟悉環境。", "video_url": "https://www.youtube.com/watch?v=xEClD17CBIA"}, "roles": [{"id": "crim_gallery", "name": "旁聽民眾", "subtitle": "公開審理見證者", "robeText": "便服入庭・配合安檢與禁錄規定", "svgPoint": {"x": 500, "y": 610}, "summary": "在法庭欄杆後方安靜旁聽審理過程，遵守手機靜音與禁止攝錄規定。", "qualification": "一般民眾（依法不公開案件除外）。", "duties": ["配合法院安檢：進入法庭前配合隨身物品檢查。", "維持安靜與手機靜音：不得出聲干擾開庭進行。", "禁止錄音錄影攝影：嚴禁拍攝庭內人員與畫面。"], "rightsAndObligations": "享有旁聽公開審理之權利，違規者審判長得命其退出法庭。", "interaction": "位於旁聽區安靜見證審理程序。", "questions": ["去法院旁聽需要事先預約嗎？"]}]}]}], "hints": {"overview": ["先看看上方六個席位的分區：法檯在最上方，檢察官與辯護人左右對坐，證人席在正中央。", "試著點選平面圖上的任一個席位卡片，鏡頭會自動放大聚焦，右側也會顯示空間介紹與職位列表。", "點擊「法檯」或「辯護人與被告席」看看裡面的個別職位，也能切換到「AI 司法導覽員」發問；看過想了解的席位後就能按底部「下一步：訴訟流程」。"], "focused": ["在右側「空間與職責解說」中，上半部是整個席位的空間定位與實景照片、司法院影片，下半部可以點開個別職位。", "點選任一個職位卡片，平面圖會微距鎖定該職位，並展開資格、01～03 職責與權利義務說明。", "如果想換看其他席位，可以使用左上角「返回全景視角」、左右箭頭按鈕，或直接按鍵盤 ESC 回到全景。"]}};
+const FLOWS = {"review_status": "draft", "source_note": "整理自司法院民事與刑事訴訟程序簡介（教學簡化版，待專家審核）", "three_tier_info": {"title": "補充認識：三級三審與事實審／法律審", "badge": "教學簡化", "points": ["臺灣的法院分為三級：地方法院（第一審）→ 高等法院（第二審）→ 最高法院（第三審）。", "第一審與第二審屬於「事實審」，會開庭調查證據、認定事情經過；第三審原則上屬於「法律審」，主要以書面審理原判決有沒有違反法律，通常不再傳喚證人重查事實。", "並非所有案件都能上訴到第三審，例如小額民事案件或部分輕微案件，在第二審就可能確定。"]}, "flows": [{"id": "civil", "name": "民事訴訟流程", "lead": "民", "subtitle": "解決租屋押金、借貸、車禍賠償等私人間的權利義務糾紛", "nodes": [{"id": "file", "title": "起訴", "brief": "原告向法院遞交起訴狀，說明請求的金額與理由", "what_happens": "原告寫好「訴之聲明」與事實理由，並預繳裁判費給地方法院；法院收案後會把起訴狀繕本寄給被告。", "user_prep": "確認對方的姓名與地址、寫清楚你要請求什麼（訴之聲明），並附上初步證據影本。"}, {"id": "mediation", "title": "調解", "brief": "開正式庭前，常先由調解委員協助雙方協商", "what_happens": "許多民事事件（如小額、簡易或特定類型糾紛）會先安排調解。調解成立就像確定判決一樣有效力，能省下開庭時間與費用。", "user_prep": "想好自己可以接受的底線與讓步方案，帶齊證據資料方便與對方溝通。"}, {"id": "prep", "title": "準備程序", "brief": "整理雙方同意與不同意的地方，確認要查哪些證據", "what_happens": "法官會先確認雙方身分，請雙方釐清哪些事實沒有爭執、哪些才是真正的爭點，並決定下次要調查哪些證據或傳喚哪位證人。", "user_prep": "把事件時間線與手上證據列成清單，開庭前先整理好要對法官說的重點。"}, {"id": "debate", "title": "言詞辯論", "brief": "雙方在法庭上正式陳述主張、提示證據與互相回應", "what_happens": "當事人在審判長主持下進行言詞辯論，逐一調查證據、詢問證人，並各自總結理由。結束後法官會宣布辯論終結與宣判日期。", "user_prep": "依照爭點簡潔發言，不要偏離主題或人身攻擊；有新補充最好事前寫成書狀。"}, {"id": "judgment", "title": "宣判", "brief": "法院作成判決並寄發判決書給雙方", "what_happens": "法官會在宣判期日公布結果，之後法院會將正式判決書寄送給原告與被告。", "user_prep": "收到判決書後仔細看主文與理由，並注意信封或送達證書上的日期，因為這關係到上訴期限。"}, {"id": "appeal", "title": "上訴", "brief": "對判決不服的一方，可在法定期間內向上級法院請求重新審理", "what_happens": "民事判決原則上在收到判決書隔天起算 20 天內可提出上訴（實際期限以判決書記載為準）。逾期未上訴，判決就確定了。", "user_prep": "如果要上訴，務必在期限內遞交上訴狀並補繳裁判費；不確定是否上訴可先諮詢律師或法律扶助。"}], "locator": {"questions": [{"id": "doc", "stem": "你目前收到的法院文件是什麼？", "options": ["還沒收到任何法院文件（準備要提告）", "調解通知書", "起訴狀繕本或開庭通知書", "民事判決書"]}, {"id": "heard", "stem": "關於開庭進度，你目前的情況是？", "options": ["還沒去過法院開庭", "去過調解或準備程序，還沒正式辯論", "已經進行過言詞辯論或收到判決結果"]}], "rules": [{"doc": 0, "heard": 0, "nodeId": "file", "reason": "你目前正處於準備起訴的階段，或正在考慮是否走訴訟途徑。", "nextTip": "先整理好證據與時間線；如果是租屋或消費糾紛，也可以先寄發存證信函或申請調解。"}, {"doc": 1, "heard": 0, "nodeId": "mediation", "reason": "法院或調解委員會先安排了調解程序。", "nextTip": "帶齊契約與轉帳紀錄參加調解；若調解不成立，案件通常才會進到法官審理。"}, {"doc": 1, "heard": 1, "nodeId": "mediation", "reason": "你正在調解或剛結束調解階段。", "nextTip": "確認調解筆錄內容；若調解未成立，接下來會收到開庭通知進入準備程序。"}, {"doc": 2, "heard": 0, "nodeId": "prep", "reason": "案件已進入法院審理，準備開首次庭（多為準備程序或簡易程序言詞辯論）。", "nextTip": "看懂開庭通知書上的時間與法庭別，並把爭點與證據準備好。"}, {"doc": 2, "heard": 1, "nodeId": "prep", "reason": "你正在進行準備程序，整理雙方爭點與證據。", "nextTip": "下次開庭可能會進入正式的證據調查與言詞辯論。"}, {"doc": 2, "heard": 2, "nodeId": "debate", "reason": "案件已進入或完成言詞辯論階段。", "nextTip": "如果已辯論終結，請留意法官諭知的宣判日期，靜候判決書送達。"}, {"doc": 3, "heard": 2, "nodeId": "judgment", "reason": "法院已經作成判決並寄出判決書。", "nextTip": "先確認收到判決書的日期；如果不服判決，通常要在 20 日內決定是否上訴。"}, {"doc": 3, "heard": 0, "nodeId": "appeal", "reason": "你已經收到判決書，接下來是考慮是否上訴的階段。", "nextTip": "留意判決書上的教示期間（通常為 20 日），逾期就會確定。"}, {"doc": 3, "heard": 1, "nodeId": "appeal", "reason": "你已收到判決書，正面臨是否提起上訴的選擇。", "nextTip": "評估上訴理由與費用，必要時可前往法院訴訟輔導科或法律扶助基金會諮詢。"}], "fallbackRule": {"nodeId": "prep", "reason": "依你的回答，案件可能正處於法院審理的準備或辯論階段。", "nextTip": "建議核對最新一份法院通知書上的案號與開庭日期，確認接下來要帶的文件。"}}}, {"id": "criminal", "name": "刑事訴訟流程", "lead": "刑", "subtitle": "由警檢偵查犯罪並決定是否起訴，再交由法院審判", "nodes": [{"id": "report", "title": "告訴／告發", "brief": "被害人提出告訴，或他人向警察、檢察官告發犯罪", "what_happens": "發生疑似犯罪事件時，被害人可向警局報案並明確表示「我要提告（提出告訴）」；如果是告訴乃論之罪（如普通傷害、公然侮辱），要注意 6 個月的告訴期間。", "user_prep": "區分「單純報案」與「正式提告」不同，記得保存報案三聯單與相關事證。"}, {"id": "investigate", "title": "偵查", "brief": "警察製作筆錄後移送地檢署，由檢察官調查證據", "what_happens": "檢察官會發傳票請當事人或證人到地檢署說明，偵查過程原則上不公開，用來查明犯罪嫌疑是否足夠。", "user_prep": "收到警察局或地檢署傳票時務必準時到場；若為被告，可考慮委任律師陪同。"}, {"id": "indict", "title": "起訴", "brief": "檢察官認為犯罪嫌疑重大，向法院提起公訴（或聲請簡易判決）", "what_happens": "檢察官偵查終結後，若有足夠證據會「起訴」並移交法院；若證據不足或情節輕微，則可能為「不起訴」或「緩起訴」處分。", "user_prep": "如果收到起訴書或不起訴處分書，仔細閱讀理由；告訴人若不服不起訴處分，可依規定在期限內聲請再議。"}, {"id": "trial", "title": "審判", "brief": "法院開庭審理、調查證據並作出有罪或無罪判決", "what_happens": "案件進入地方法院後，由法官（重大刑案則為國民法官法庭）開庭進行準備程序與審理程序，依證據裁判並宣判；不服判決者也可依法上訴。", "user_prep": "開庭時留意傳票或通知書上的身分（被告、證人或告訴人），遵守法庭禮儀並據實陳述。"}], "locator": {"questions": [{"id": "doc", "stem": "你目前收到的通知或文件來自哪裡？", "options": ["剛報案完，還沒收到檢察署或法院通知", "收到警察局通知書或地檢署傳票", "收到檢察官的起訴書", "收到法院的刑事開庭傳票或判決書"]}, {"id": "heard", "stem": "你目前做過哪些程序？", "options": ["還沒去過地檢署或法院", "去過警局或地檢署做筆錄，還沒去過法院", "已經在法院開過庭了"]}], "rules": [{"doc": 0, "heard": 0, "nodeId": "report", "reason": "案件可能剛進入報案或提出告訴的初期階段。", "nextTip": "確認自己是否已明確表示提出告訴，並妥善保管報案紀錄與證據。"}, {"doc": 1, "heard": 0, "nodeId": "investigate", "reason": "案件正在警察調查或檢察官偵查階段。", "nextTip": "依傳票時間準時前往地檢署，並整理好要說明的事實經過。"}, {"doc": 1, "heard": 1, "nodeId": "investigate", "reason": "案件仍在檢察官偵查程序中，尚未起訴。", "nextTip": "等待檢察官偵查終結，後續可能會收到起訴書、不起訴或緩起訴處分書。"}, {"doc": 2, "heard": 1, "nodeId": "indict", "reason": "檢察官已完成偵查並提起公訴，案件即將或剛移送法院。", "nextTip": "接下來會收到地方法院寄發的開庭傳票，正式進入法院審判。"}, {"doc": 3, "heard": 2, "nodeId": "trial", "reason": "案件已經進入法院的刑事審判程序。", "nextTip": "準時出庭並依身分做好準備；若收到判決書且不服，須留意上訴期間。"}], "fallbackRule": {"nodeId": "trial", "reason": "依你的描述，案件可能已進到檢察官起訴或法院審理階段。", "nextTip": "請查看手上最新通知書的發函機關（地檢署代表偵查中；地方法院代表審判中）。"}}}], "hints": {"select": ["想想看你想了解哪一類案件：租屋消費找「民事」，犯罪追訴找「刑事」。", "民事和刑事的差別在於誰提告、由誰調查。", "如果不確定，先點「民事訴訟流程」看看一般生活糾紛怎麼走。"], "flow": ["點選流程圖上的白色節點卡片，就會展開詳細說明。", "至少點開兩個步驟後，就能進入「我在哪一步」小測驗。", "別忘了順便看底下的「三級三審與事實審／法律審」卡片，弄懂上訴怎麼運作。"], "locate": ["拿出（或假設）你手上的通知文件，照實際情況選兩個選項。", "注意發文機關是「地檢署」還是「法院」，這會決定你目前在哪一關前。", "選好兩個問題後，系統會用琥珀色卡片直接標出你現在可能的位置與下一步。"], "summary": ["你已經掌握訴訟的基本路線與三級三審概念。", "接下來可以到「F03 法庭禮儀與出庭準備清單」練習看懂開庭通知書。", "點選底部的「下一步：出庭準備清單」繼續前進。"]}};
+const CHECKLISTS = {"review_status": "draft", "source_note": "參考司法院開庭通知書格式與出庭須知編寫（虛構範例，待專家審核）", "sample_notice": {"court_name": "臺灣臺北地方法院 民事庭 通知書（教學範例・虛構）", "fields": [{"no": 1, "label": "案號與股別", "value": "114 年度北小字第 0000 號（○股）", "explain": "「案號」是案件在法院的身分證字號；「股別」代表承辦的法官與書記官辦公室。日後打電話詢問或寄書狀都要寫上案號與股別。"}, {"no": 2, "label": "開庭日期時間", "value": "中華民國 115 年 1 月 15 日 上午 09 時 30 分", "explain": "務必看清楚是上午還是下午！建議至少提前 15 至 20 分鐘抵達法院報到，預留安檢與找法庭的時間。"}, {"no": 3, "label": "法庭別與地點", "value": "臺北簡易庭 第 3 法庭（臺北市中正區重慶南路一段 126 巷 1 號）", "explain": "有些地方法院的「簡易庭」和「院本部」在不同棟甚至不同地址，出發前一定要先確認清楚門牌地址。"}, {"no": 4, "label": "應到場的人", "value": "原告：林小安（本件為言詞辯論期日）", "explain": "確認自己在這件案子裡的身分（原告、被告或證人）以及這次開庭的性質（調解、準備程序或言詞辯論）。"}, {"no": 5, "label": "應攜帶物品", "value": "國民身分證正本、本通知書、印章、相關證據正本與影本", "explain": "報到時需要核對身分證正本；如果有新證據要交給法院與對方，記得準備正本（供核對）和影本（交給法院與對造）。"}, {"no": 6, "label": "注意事項", "value": "如無正當理由不到庭，法院得依聲請或依職權為一造辯論判決", "explain": "民事案件如果無故不到庭，可能對自己非常不利，甚至直接被判決敗訴；若真有重大事由不能到，要事先具狀請假。"}]}, "etiquette": [{"title": "何時可以發言", "body": "等審判長點名或宣布「請原告／被告陳述」時再開口。對方講話時即使覺得不對，也請先記在筆記本上，輪到自己時再向法官說明，不要插話或爭吵。"}, {"title": "如何稱呼法官與其他人員", "body": "在法庭上請稱呼「審判長」或「法官」，不要直呼姓氏或「喂」。對方的陳述有任何疑慮，也是對「審判長／法官」報告，而不是直接質問對方。"}, {"title": "具結的意義", "body": "證人在作證前必須簽署結文並朗讀，這叫做「具結」，代表保證接下來所說都是事實。具結後如果故意說謊，可能會構成偽證罪。"}, {"title": "遲到或沒到庭可能的後果", "body": "遲到可能錯過點呼導致程序對你不利；民事當事人無故不到可能遭一造辯論判決，刑事證人或被告無正當理由不到庭，法院甚至可能依法拘提或處罰鍰。"}, {"title": "手機與服裝禮儀", "body": "服裝乾淨整齊即可（避免拖鞋或過度暴露）。進入法庭前務必將手機關機或調為完全靜音，且未經許可禁止錄音、錄影或拍照。"}], "presets": {"plaintiff": {"title": "原告出庭準備清單", "text": "你是提出請求的一方，開庭前最重要的是確認證據齊全、說清楚你要請求什麼。", "points": ["開庭通知書正本與國民身分證正本（報到核對身分用）", "起訴狀副本與事件時間線小抄（方便快速回答法官詢問）", "證據正本及兩份影本（一份給法院、一份給對造）", "事前想好「訴之聲明」的具體金額與理由，說話簡潔有條理", "提早 20 分鐘抵達法庭外，向法警或報到處完成報到"]}, "defendant": {"title": "被告出庭準備清單", "text": "你是被請求的一方，開庭前請準備好答辯重點與反證資料，冷靜回應對方的請求。", "points": ["開庭通知書（或傳票）正本與國民身分證正本", "對方的起訴狀繕本，並用螢光筆標記你不同意的事實", "自己保存的證據正本及影本（如收據、對話紀錄、照片）", "寫好答辯狀或條列式重點，等審判長點名時再清楚說明", "確認法庭地點與時間，提前 20 分鐘抵達完成報到"]}, "witness": {"title": "證人出庭準備清單", "text": "你是協助釐清事實的第三人，請依親身見聞據實回答，不需預設立場。", "points": ["證人傳票（通知書）正本與國民身分證正本", "回想當時親眼看到、親耳聽到的時間與地點細節", "作證前仔細聽審判長說明「具結」義務，確保陳述真實", "知道就說知道、不知道就說不知道，不需猜測或迎合任何一方", "確認存摺影本或身分證件（若需申請證人日費與旅費）"]}}, "hints": {"notice": ["把範例通知書上的 1 到 6 號欄位都點開來讀一讀。", "特別注意第 2 號「時間」和第 3 號「簡易庭地址」，實務上很多人跑錯棟。", "點完所有 6 個欄位後，就可以按底下的「下一步：法庭禮儀」。"], "etiquette": ["這一步整理了五個出庭最容易緊張的禮儀重點。", "如果不清楚「具結」是什麼，可以點選藍色的底線名詞查看白話說明。", "看完五點禮儀後，按底下的「下一步：填寫我的情況」來產生專屬清單。"], "form": ["依照你實際或想模擬的情境，選擇案件類型、身分與有沒有證據。", "三個問題都選好後，下方按鈕就會亮起。", "按下「產生我的準備清單」後，AI 助理或預先寫好的範例會幫你列出要帶的東西。"], "checklist": ["點選清單上的每一項來打勾確認。", "如果有真的收到開庭通知，記得看最下面的求助導引卡。", "勾選完成後，你已經走完第 1 組「認識法庭」的全部單元了！"]}};
+const GLOSSARY = [{"term": "舉證責任", "aliases": ["舉證"], "short": "主張對自己有利的事實，原則上要自己提出證據。", "plain": "如果你說「我已經付了押金」，原則上就要由你拿出證據證明，例如轉帳紀錄。", "law_ref": "民事訴訟法第 277 條", "review_status": "draft"}, {"term": "爭點", "aliases": [], "short": "雙方說法不同、需要法院判斷的地方。", "plain": "例如房東說牆壁是你弄壞的，你說本來就有，這就是爭點。雙方都同意的事，就不是爭點。", "review_status": "draft"}, {"term": "言詞辯論", "aliases": ["辯論"], "short": "當事人在法庭上當面向法官說明主張和證據的程序。", "plain": "就是正式開庭時，雙方輪流說明自己的理由、回應對方說法。", "review_status": "draft"}, {"term": "調解", "aliases": [], "short": "由調解委員居中協助，讓雙方協商出解決方式。", "plain": "不一定要打到判決。雙方各退一步談出共識，可以省下時間和費用。", "review_status": "draft"}, {"term": "小額訴訟", "aliases": ["小額"], "short": "請求金額較小的民事案件適用的簡便程序。", "plain": "金額不大的糾紛（例如押金），可以走比較簡單、快速的程序。適用金額請以最新法規為準。", "review_status": "draft"}, {"term": "具結", "aliases": [], "short": "證人作證前保證會說實話。", "plain": "證人具結後如果故意說謊，可能觸犯偽證罪，所以證人的說法比較可信。", "review_status": "draft"}, {"term": "訴之聲明", "aliases": [], "short": "原告請求法院判決的具體內容。", "plain": "例如「被告應返還原告押金新臺幣 24,000 元」。要寫清楚你要什麼，理由放在後面說明。", "review_status": "draft"}, {"term": "點交", "aliases": ["交屋"], "short": "租屋開始或結束時，雙方一起確認房屋狀況並交接。", "plain": "退租點交時最好拍照或錄影存證，並請對方簽名確認，之後才不會說不清楚。", "review_status": "draft"}];
+const ICONS = {"back": ["M15 5l-7 7 7 7"], "next": ["M9 5l7 7-7 7"], "close": ["M6 6l12 12", "M18 6L6 18"], "help": ["M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5", "M12 17h.01", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"], "hint": ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"], "mic": ["M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z", "M5 11a7 7 0 0 0 14 0", "M12 18v3"], "send": ["M4 12l16-8-6 16-2-7z"], "check": ["M5 12l5 5 9-10"], "alert": ["M12 8v5", "M12 16h.01", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"], "home": ["M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], "book": ["M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z", "M4 21V5"], "quiz": ["M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8 9l2 2 4-4", "M8 16h8"], "user": ["M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z", "M4 21c0-4 4-6 8-6s8 2 8 6"], "doc": ["M7 3h7l5 5v13H7z", "M14 3v5h5", "M10 13h6", "M10 17h6"], "scale": ["M12 4v16", "M5 20h14", "M6 8h12", "M6 8l-3 6h6z", "M18 8l-3 6h6z"], "clock": ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"], "people": ["M9 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", "M3 20c0-3 3-5 6-5s6 2 6 5", "M16 5a3 3 0 0 1 0 6", "M18 15c2 .5 3 2 3 5"], "chart": ["M4 20V10", "M10 20V4", "M16 20v-7", "M3 20h18"]};
+
+function iconSvg(name, size = 20) {
+  const paths = (ICONS[name] || []).map(d => `<path d="${d}" />`).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const TERMS = GLOSSARY.map(g => g.term).sort((a, b) => b.length - a.length);
+function withTerms(text) {
+  let out = esc(text);
+  for (const t of TERMS) {
+    out = out.replaceAll(esc(t), `<button type="button" data-term="${esc(t)}" style="font:inherit;color:var(--color-primary);background:none;border:none;padding:0;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer">${esc(t)}</button>`);
+  }
+  return out;
+}
+
+const state = {
+  page: 'f01',
+  sheet: null,
+  f01: { courtId: 'lay_judge', activeZoneId: null, activeRoleId: null, visitedZones: [], drawerTab: 'info', showPlayer: false, showEdgeInfo: false, chats: {} },
+  f02: { step: 0, flowId: 'civil', openNodeId: 'file', openedIds: ['file'], docPick: null, heardPick: null, locateDone: false, showEdgeInfo: false },
+  f03: { step: 0, selectedFieldNo: 1, viewedFields: [1], caseTypeIdx: null, roleIdx: null, evidenceIdx: null, checklist: null, checkedItems: [], showEdgeInfo: false },
+};
+
+function renderSteps(steps, current) {
+  const cols = `grid-template-columns: repeat(${steps.length}, minmax(0, 1fr))`;
+  const label = current >= steps.length ? '全部完成' : `步驟 ${current + 1}／${steps.length}　${steps[current]}`;
+  return `
+    <div class="steps">
+      <div class="row gap-2">
+        <span class="tag tag--module">A 法庭素養</span>
+        <span class="t-small t-bold">${label}</span>
+      </div>
+      <div class="steps__bars" style="${cols}" aria-hidden="true">
+        ${steps.map((s, i) => `<div class="steps__bar${i < current ? ' steps__bar--done' : i === current ? ' steps__bar--current' : ''}"></div>`).join('')}
+      </div>
+      <div class="steps__labels" style="${cols}">
+        ${steps.map((s, i) => `<span class="steps__label${i === current ? ' steps__label--current' : ''}">${s}</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderGoal(goal, progressText, items) {
+  return `
+    <section class="card card--tint">
+      <div class="goal__head">
+        <span>本步目標</span>
+        ${progressText ? `<span>${esc(progressText)}</span>` : ''}
+      </div>
+      <p class="goal__title">${esc(goal)}</p>
+      ${items && items.length ? `<div class="goal__items">${items.map(it => it.done ? `<span class="tag tag--done">${iconSvg('check', 14)}${esc(it.label)}</span>` : `<span class="tag tag--missing">${esc(it.label)}</span>`).join('')}</div>` : ''}
+    </section>
+  `;
+}
+
+function renderSheet() {
+  if (!state.sheet) return '';
+  if (state.sheet.type === 'term') {
+    const e = state.sheet.entry;
+    return `
+      <div class="sheet-backdrop" id="close-sheet">
+        <div class="sheet" onclick="event.stopPropagation()">
+          <div class="row between"><h2 class="t-h3">${esc(e.term)}</h2><button type="button" class="icon-btn" id="close-sheet-btn">${iconSvg('close', 24)}</button></div>
+          <p class="t-body t-bold">${esc(e.short)}</p>
+          <p class="t-body">${esc(e.plain)}</p>
+          ${e.law_ref ? `<p class="t-caption t-muted">依據：${esc(e.law_ref)}</p>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  const { preset, level } = state.sheet;
+  const levelNames = ['方向提示', '關鍵問題', '答案解析'];
+  return `
+    <div class="sheet-backdrop" id="close-sheet">
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="row between"><h2 class="t-h3">學習助理</h2><button type="button" class="icon-btn" id="close-sheet-btn">${iconSvg('close', 24)}</button></div>
+        <p class="t-small t-muted">提示分三層，先從方向開始。試著自己想一想，再看下一層。</p>
+        <div class="sheet__levels">
+          ${levelNames.map((n, i) => `<span class="tag ${i < level ? 'tag--done' : 'tag--todo'}">${i + 1}. ${n}</span>`).join('')}
+        </div>
+        ${preset.slice(0, level).map((h, i) => `
+          <div class="card card--flat"><span class="t-caption t-bold t-primary">${levelNames[i]}</span><p class="t-body">${esc(h)}</p></div>
+        `).join('')}
+        ${level < 3 ? `<button type="button" class="btn btn--primary btn--block" id="next-hint">看${levelNames[level]}</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderF01() {
+  const s = state.f01;
+  const steps = ['法庭全景', '席位與職位導覽'];
+  const court = COURTROOMS.courtrooms.find(c => c.id === s.courtId) || COURTROOMS.courtrooms[0];
+  const zone = court.zones.find(z => z.id === s.activeZoneId) || null;
+  const role = zone ? (zone.roles.find(r => r.id === s.activeRoleId) || null) : null;
+  const isLay = court.id === 'lay_judge';
+  const currentStep = zone ? 1 : 0;
+
+  let camX = 500, camY = 367, camZoom = 1;
+  if (role) { camX = role.svgPoint.x; camY = role.svgPoint.y; camZoom = 2.05; }
+  else if (zone) { camX = zone.focus.cx; camY = zone.focus.cy; camZoom = zone.focus.zoom; }
+  const tx = zone ? 500 - camX * camZoom : 0;
+  const ty = zone ? 367 - camY * camZoom : 0;
+  const camTransform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${camZoom})`;
+
+  const zoneById = id => court.zones.find(z => z.id === id);
+
+  const goalHtml = '';
+
+  const ctxKey = zone ? (role ? `${court.id}::${zone.id}::${role.id}` : `${court.id}::${zone.id}`) : `${court.id}::overview`;
+  const chatMsgs = s.chats[ctxKey] || [];
+
+  const bodyHtml = `
+    <div class="g1-tour-shell">
+      <div class="g1-tour-toolbar">
+        <div class="g1-court-switcher" role="group" aria-label="切換法庭類型">
+          ${COURTROOMS.courtrooms.map(c => `<button type="button" class="g1-nav-pill${c.id === court.id ? ' g1-nav-pill--active' : ''}" data-f01-court="${c.id}">${esc(c.name)}</button>`).join('')}
+        </div>
+        <div class="g1-edge-actions">
+          <button type="button" class="g1-edge-pill${s.showEdgeInfo ? ' g1-edge-pill--open' : ''}" id="f01-edge-info-btn" aria-expanded="${s.showEdgeInfo ? 'true' : 'false'}">
+            ${iconSvg('book', 16)}
+            <span>探索進度 ${s.visitedZones.length}／${court.zones.length}・說明</span>
+          </button>
+        </div>
+      </div>
+
+      ${s.showEdgeInfo ? `
+        <div class="g1-edge-drawer" role="region" aria-label="探索進度與操作說明">
+          <div class="row between wrap gap-2">
+            <span class="t-small t-bold">${esc(court.name)}導覽說明</span>
+            <span class="tag tag--todo">教學簡化・待審核</span>
+          </div>
+          <p class="t-small t-muted">${esc(court.subtitle)}</p>
+          <div class="g1-progress-chips">
+            ${court.zones.map(z => {
+              const done = s.visitedZones.includes(z.id);
+              return `<button type="button" class="g1-nav-pill${z.id === s.activeZoneId ? ' g1-nav-pill--active' : done ? ' g1-nav-pill--done' : ''}" data-f01-zone="${z.id}">${esc(z.shortName)}</button>`;
+            }).join('')}
+          </div>
+          <p class="t-caption t-muted">操作提示：點擊平面圖任一席位即可放大聚焦；聚焦時可使用鍵盤左右鍵切換席位、按 ESC 返回全景。${esc(COURTROOMS.source_note)}</p>
+        </div>
+      ` : ''}
+
+      <div class="g1-tour-workspace${zone ? ' g1-tour-workspace--focused' : ''}">
+        <div class="g1-stage-col">
+          <section class="card">
+            <div class="g1-stage-card">
+        <div class="g1-stage-wrap${zone ? ' g1-stage-focused' : ''}" id="f01-stage-wrap">
+          <div class="g1-stage-overlay-top">
+            <span class="g1-stage-badge">${zone ? `${esc(court.name)}・${esc(zone.shortName)}` : `${esc(court.name)}全景（點選席位放大）`}</span>
+            ${zone ? `<button type="button" class="g1-edge-pill" id="f01-reset-overview">${iconSvg('back', 16)}<span>返回全景</span></button>` : ''}
+          </div>
+          <svg class="g1-stage-svg" viewBox="72 64 856 606" preserveAspectRatio="xMidYMid meet">
+            <g class="g1-camera-rig" style="transform:${camTransform}">
+              <rect x="96" y="78" width="808" height="584" rx="22" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="2" />
+              <rect x="108" y="90" width="784" height="560" rx="16" fill="none" stroke="var(--color-border)" stroke-width="1" />
+              <g transform="translate(500, 96)">
+                <rect x="-76" y="-13" width="152" height="26" rx="13" fill="var(--color-primary-soft)" stroke="var(--color-primary)" stroke-width="1.2" />
+                <text x="0" y="5" font-size="13" font-weight="700" fill="var(--color-primary)" text-anchor="middle">${esc(court.name)}</text>
+              </g>
+              <line x1="500" y1="112" x2="500" y2="646" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="6,6" />
+              <polygon points="500,228 242,388 758,388" fill="var(--color-primary-soft)" fill-opacity="0.35" stroke="var(--color-border-strong)" stroke-width="1" stroke-dasharray="5,5" />
+              <line x1="126" y1="506" x2="874" y2="506" stroke="var(--color-border-strong)" stroke-width="2" />
+              <g transform="translate(500, 506)">
+                <rect x="-72" y="-12" width="144" height="24" rx="12" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1" />
+                <text x="0" y="4" font-size="11" font-weight="600" fill="var(--color-text-2)" text-anchor="middle">法庭柵欄界線</text>
+              </g>
+              <text x="128" y="114" font-size="12" fill="var(--color-text-2)">審判核心區</text>
+              <text x="128" y="532" font-size="12" fill="var(--color-text-2)">公開旁聽區</text>
+
+              <g class="g1-court-zone${s.activeZoneId === 'bench' ? ' is-active' : ''}" data-f01-zone="bench">
+                <rect x="172" y="122" width="656" height="114" rx="16" fill="var(--color-primary-soft)" stroke="var(--color-border-strong)" stroke-width="1.8" class="g1-zone-bg" />
+                ${isLay ? `
+                  <g transform="translate(206, 136)">
+                    ${[0,60,120,402,462,522].map(dx => `
+                      <g class="g1-role-subnode${s.activeRoleId === 'citizen_judge' ? ' is-role-selected' : ''}" data-f01-subzone="bench" data-f01-subrole="citizen_judge">
+                        <rect x="${dx}" y="0" width="54" height="31" rx="6" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.2" class="g1-subnode-bg" />
+                        <text x="${dx+27}" y="20" font-size="11" font-weight="700" fill="var(--color-text)" text-anchor="middle">國民法官</text>
+                      </g>
+                    `).join('')}
+                    <g class="g1-role-subnode${s.activeRoleId === 'commissioned_judge' ? ' is-role-selected' : ''}" data-f01-subzone="bench" data-f01-subrole="commissioned_judge">
+                      <rect x="187" y="-2" width="62" height="34" rx="6" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.4" class="g1-subnode-bg" />
+                      <text x="218" y="19" font-size="11.5" font-weight="700" fill="var(--color-primary)" text-anchor="middle">受命法官</text>
+                    </g>
+                    <g class="g1-role-subnode${s.activeRoleId === 'presiding_judge' ? ' is-role-selected' : ''}" data-f01-subzone="bench" data-f01-subrole="presiding_judge">
+                      <rect x="254" y="-4" width="68" height="37" rx="7" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.8" class="g1-subnode-bg" />
+                      <text x="288" y="19" font-size="12.5" font-weight="700" fill="var(--color-primary)" text-anchor="middle">審判長</text>
+                    </g>
+                    <g class="g1-role-subnode${s.activeRoleId === 'associate_judge' ? ' is-role-selected' : ''}" data-f01-subzone="bench" data-f01-subrole="associate_judge">
+                      <rect x="327" y="-2" width="62" height="34" rx="6" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.4" class="g1-subnode-bg" />
+                      <text x="358" y="19" font-size="11.5" font-weight="700" fill="var(--color-primary)" text-anchor="middle">陪席法官</text>
+                    </g>
+                  </g>
+                ` : `
+                  <g class="g1-role-subnode${s.activeRoleId === (zoneById('bench')?.roles[0]?.id) ? ' is-role-selected' : ''}" data-f01-subzone="bench" data-f01-subrole="${zoneById('bench')?.roles[0]?.id || ''}">
+                    <rect x="390" y="136" width="220" height="36" rx="8" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.5" class="g1-subnode-bg" />
+                    <text x="500" y="159" font-size="13.5" font-weight="700" fill="var(--color-primary)" text-anchor="middle">審判長／法官</text>
+                  </g>
+                `}
+                <text x="500" y="198" font-size="17" font-weight="700" fill="var(--color-text)" text-anchor="middle">法檯</text>
+                <text x="500" y="218" font-size="12" fill="var(--color-text-2)" text-anchor="middle">${isLay ? '3 位職業法官與 6 位國民法官合議審判' : '主持開庭程序與依法裁判'}</text>
+              </g>
+
+              <g class="g1-court-zone${s.activeZoneId === 'clerk' ? ' is-active' : ''}" data-f01-zone="clerk">
+                <rect x="366" y="252" width="268" height="76" rx="13" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.6" class="g1-zone-bg" />
+                <text x="500" y="274" font-size="15" font-weight="700" fill="var(--color-text)" text-anchor="middle">書記官與通譯席</text>
+                ${(zoneById('clerk')?.roles || []).map((r, idx) => `
+                  <g class="g1-role-subnode${s.activeRoleId === r.id ? ' is-role-selected' : ''}" data-f01-subzone="clerk" data-f01-subrole="${r.id}">
+                    <rect x="${idx === 0 ? 378 : 506}" y="285" width="116" height="33" rx="6" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1.2" class="g1-subnode-bg" />
+                    <text x="${idx === 0 ? 436 : 564}" y="306" font-size="12" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(r.name)}</text>
+                  </g>
+                `).join('')}
+              </g>
+
+              <g class="g1-court-zone${s.activeZoneId === 'witness' ? ' is-active' : ''}" data-f01-zone="witness">
+                <circle cx="500" cy="404" r="76" fill="none" stroke="var(--color-border-strong)" stroke-width="1" stroke-dasharray="4,4" />
+                <rect x="392" y="352" width="216" height="104" rx="14" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.8" class="g1-zone-bg" />
+                <text x="500" y="376" font-size="15" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(zoneById('witness')?.shortName || '證人席')}</text>
+                <text x="500" y="393" font-size="11" fill="var(--color-text-2)" text-anchor="middle">具結陳述事實與專業說明</text>
+                ${(zoneById('witness')?.roles || []).map((r, idx, arr) => {
+                  const single = arr.length === 1;
+                  const rx = single ? 432 : (idx === 0 ? 405 : 503);
+                  const rw = single ? 136 : 92;
+                  return `
+                    <g class="g1-role-subnode${s.activeRoleId === r.id ? ' is-role-selected' : ''}" data-f01-subzone="witness" data-f01-subrole="${r.id}">
+                      <rect x="${rx}" y="404" width="${rw}" height="40" rx="7" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1.2" class="g1-subnode-bg" />
+                      <text x="${rx + rw/2}" y="429" font-size="12.5" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(r.name)}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </g>
+
+              <g class="g1-court-zone${s.activeZoneId === 'prosecutor' ? ' is-active' : ''}" data-f01-zone="prosecutor">
+                <rect x="134" y="340" width="184" height="126" rx="14" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.8" class="g1-zone-bg" />
+                <text x="226" y="372" font-size="15.5" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(zoneById('prosecutor')?.shortName || '檢察官席')}</text>
+                <text x="226" y="391" font-size="11" fill="var(--color-text-2)" text-anchor="middle">${court.id === 'civil' ? '提出主張與證據' : '代表國家公訴舉證'}</text>
+                ${(zoneById('prosecutor')?.roles || []).map((r, idx, arr) => {
+                  const single = arr.length === 1;
+                  const rx = single ? 148 : (idx === 0 ? 146 : 231);
+                  const rw = single ? 156 : 75;
+                  return `
+                    <g class="g1-role-subnode${s.activeRoleId === r.id ? ' is-role-selected' : ''}" data-f01-subzone="prosecutor" data-f01-subrole="${r.id}">
+                      <rect x="${rx}" y="405" width="${rw}" height="46" rx="7" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1.2" class="g1-subnode-bg" />
+                      <text x="${rx + rw/2}" y="433" font-size="11.5" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(r.name.replace(/（.*?）/g, ''))}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </g>
+
+              <g class="g1-court-zone${s.activeZoneId === 'defense' ? ' is-active' : ''}" data-f01-zone="defense">
+                <rect x="682" y="340" width="184" height="126" rx="14" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.8" class="g1-zone-bg" />
+                <text x="774" y="372" font-size="15" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(zoneById('defense')?.shortName || '辯護人與被告席')}</text>
+                <text x="774" y="391" font-size="11" fill="var(--color-text-2)" text-anchor="middle">${court.id === 'civil' ? '提出答辯與反證' : '武器平等與並肩防禦'}</text>
+                ${(zoneById('defense')?.roles || []).map((r, idx, arr) => {
+                  const single = arr.length === 1;
+                  const rx = single ? 696 : (idx === 0 ? 694 : 779);
+                  const rw = single ? 156 : 75;
+                  return `
+                    <g class="g1-role-subnode${s.activeRoleId === r.id ? ' is-role-selected' : ''}" data-f01-subzone="defense" data-f01-subrole="${r.id}">
+                      <rect x="${rx}" y="405" width="${rw}" height="46" rx="7" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1.2" class="g1-subnode-bg" />
+                      <text x="${rx + rw/2}" y="433" font-size="11.5" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(r.name.replace(/（.*?）/g, ''))}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </g>
+
+              <g class="g1-court-zone${s.activeZoneId === 'gallery' ? ' is-active' : ''}" data-f01-zone="gallery">
+                <rect x="236" y="546" width="528" height="98" rx="16" fill="var(--color-surface)" stroke="var(--color-border-strong)" stroke-width="1.6" class="g1-zone-bg" />
+                <line x1="276" y1="564" x2="724" y2="564" stroke="var(--color-border)" stroke-width="1.5" stroke-dasharray="16,8" />
+                <text x="500" y="585" font-size="15.5" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(zoneById('gallery')?.shortName || '民眾旁聽席')}</text>
+                ${(zoneById('gallery')?.roles || []).map((r, idx, arr) => {
+                  const single = arr.length === 1;
+                  const rx = single ? 380 : (idx === 0 ? 332 : 508);
+                  const rw = single ? 240 : 160;
+                  return `
+                    <g class="g1-role-subnode${s.activeRoleId === r.id ? ' is-role-selected' : ''}" data-f01-subzone="gallery" data-f01-subrole="${r.id}">
+                      <rect x="${rx}" y="596" width="${rw}" height="30" rx="6" fill="var(--color-bg)" stroke="var(--color-border-strong)" stroke-width="1.1" class="g1-subnode-bg" />
+                      <text x="${rx + rw/2}" y="615" font-size="12" font-weight="700" fill="var(--color-text)" text-anchor="middle">${esc(r.name)}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </g>
+            </g>
+          </svg>
+              </div>
+              <nav class="g1-nav-pills" aria-label="席位快速切換">
+                ${court.zones.map(z => {
+                  const isAct = z.id === s.activeZoneId;
+                  const isDone = s.visitedZones.includes(z.id);
+                  return `<button type="button" class="g1-nav-pill${isAct ? ' g1-nav-pill--active' : isDone ? ' g1-nav-pill--done' : ''}" data-f01-zone="${z.id}">${esc(z.shortName)}</button>`;
+                }).join('')}
+              </nav>
+            </div>
+          </section>
+        </div>
+
+        ${zone ? `
+          <div class="g1-detail-col g1-role-detail">
+            <section class="card">
+              <div class="row between wrap gap-2">
+                <div class="stack gap-1">
+                  <div class="row gap-2">
+                    <span class="tag tag--todo">${esc(zone.code)}</span>
+                    <span class="t-caption t-muted">包含 ${zone.roles.length} 項職位</span>
+                  </div>
+                  <h3 class="t-h3">${esc(zone.title)}</h3>
+                </div>
+                <div class="row gap-1">
+                  <button type="button" class="btn btn--secondary" id="f01-prev-zone" aria-label="上一個席位">${iconSvg('back', 16)}</button>
+                  <button type="button" class="btn btn--secondary" id="f01-next-zone" aria-label="下一個席位">${iconSvg('next', 16)}</button>
+                </div>
+              </div>
+
+              <div class="g1-tab-bar" role="tablist">
+                <button type="button" role="tab" class="g1-tab-btn${s.drawerTab === 'info' ? ' g1-tab-btn--active' : ''}" data-f01-tab="info">${iconSvg('book', 16)}<span>空間與職責解說</span></button>
+                <button type="button" role="tab" class="g1-tab-btn${s.drawerTab === 'ai' ? ' g1-tab-btn--active' : ''}" data-f01-tab="ai">${iconSvg('help', 16)}<span>AI 司法導覽員</span></button>
+              </div>
+
+              ${s.drawerTab === 'info' ? `
+                <div class="stack gap-3">
+                  <div class="g1-quote-lead"><p class="t-body">${withTerms(zone.tagline)}</p></div>
+
+                  <div class="stack gap-2">
+                    <div class="row between wrap gap-2">
+                      <span class="t-small t-bold">席位成員與職責（點選微距聚焦）</span>
+                      ${role ? `<button type="button" class="btn btn--secondary" id="f01-collapse-role">收合職位詳情</button>` : ''}
+                    </div>
+                    <div class="stack gap-2">
+                      ${zone.roles.map(r => `
+                        <button type="button" class="g1-role-card-btn${r.id === s.activeRoleId ? ' g1-role-card-btn--active' : ''}" data-f01-role="${r.id}">
+                          <div class="stack gap-1">
+                            <span class="t-body t-bold">${esc(r.name)}</span>
+                            <span class="t-caption t-muted">${esc(r.subtitle)}</span>
+                          </div>
+                          <span class="t-small t-bold t-primary">${r.id === s.activeRoleId ? '檢視中' : '詳解'}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+
+                    ${role ? `
+                      <div class="g1-role-detail">
+                        <div class="card card--flat stack gap-3">
+                          <div class="stack gap-1">
+                            <div class="row gap-2 wrap">
+                              <span class="tag tag--done">${esc(role.subtitle)}</span>
+                              <span class="tag tag--todo">${esc(role.robeText)}</span>
+                            </div>
+                            <h4 class="t-h3">${esc(role.name)}</h4>
+                          </div>
+                          <p class="t-body">${withTerms(role.summary)}</p>
+                          <div class="stack gap-2">
+                            <span class="t-small t-bold">庭審核心職責</span>
+                            ${role.duties.map((d, i) => `<div class="g1-duty-row"><span class="g1-duty-num">0${i + 1}</span><span class="t-small">${withTerms(d)}</span></div>`).join('')}
+                          </div>
+                          <details class="g1-disclosure">
+                            <summary><span>查看任用資格、法定權利與互動關係</span>${iconSvg('next', 16)}</summary>
+                            <div class="g1-disclosure__body">
+                              <div class="stack gap-1"><span class="t-caption t-bold t-primary">產生方式與任用資格</span><p class="t-small">${withTerms(role.qualification)}</p></div>
+                              <div class="stack gap-1"><span class="t-caption t-bold">法定權利與義務重點</span><p class="t-small">${withTerms(role.rightsAndObligations)}</p></div>
+                              <div class="stack gap-1"><span class="t-caption t-bold">與法庭其他角色之互動關係</span><p class="t-small">${withTerms(role.interaction)}</p></div>
+                            </div>
+                          </details>
+                          <button type="button" class="btn btn--primary" id="f01-ask-role">${iconSvg('help', 16)}<span>向 AI 導覽員詢問「${esc(role.name)}」</span></button>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="g1-media-box">
+                    <span class="t-small t-bold">官方法庭實景與司法院解說影片</span>
+                    <div class="stack gap-1">
+                      <img src="${esc(zone.media.photo_url)}" alt="${esc(zone.media.photo_caption)}" class="g1-media-photo" loading="lazy" onerror="this.style.display='none'" />
+                      <span class="t-caption t-muted">${esc(zone.media.photo_caption)}（來源：${esc(zone.media.photo_source)}）</span>
+                    </div>
+                    <div class="stack gap-2">
+                      ${s.showPlayer ? `
+                        <div class="card card--tint stack gap-2">
+                          <span class="t-small t-bold">${esc(zone.media.video_title)}</span>
+                          <p class="t-small">${esc(zone.media.video_desc)}</p>
+                          <p class="t-caption t-muted">預覽面板為安全沙盒環境，請點擊下方按鈕前往 YouTube 觀看司法院官方影片。</p>
+                          <div class="row wrap gap-2">
+                            <a href="${esc(zone.media.video_url)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">前往 YouTube 觀看官方影片</a>
+                            <button type="button" class="btn btn--secondary" data-copy-url="${esc(zone.media.video_url)}">複製影片網址</button>
+                          </div>
+                        </div>
+                      ` : `
+                        <button type="button" class="g1-video-thumb-btn" id="f01-play-video" aria-label="播放影片：${esc(zone.media.video_title)}">
+                          <img src="https://i.ytimg.com/vi/${esc(zone.media.video_id)}/hqdefault.jpg" alt="${esc(zone.media.video_title)}" class="g1-video-thumb" loading="lazy" />
+                          <span class="g1-video-play-badge">播放官方影片</span>
+                        </button>
+                        <span class="t-small t-bold">${esc(zone.media.video_title)}</span>
+                        <p class="t-small t-muted">${esc(zone.media.video_desc)}</p>
+                        <div class="row wrap gap-2">
+                          <a href="${esc(zone.media.video_url)}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">前往 YouTube 觀看</a>
+                          <button type="button" class="btn btn--secondary" data-copy-url="${esc(zone.media.video_url)}">複製影片網址</button>
+                        </div>
+                      `}
+                    </div>
+                  </div>
+
+                  <details class="g1-disclosure">
+                    <summary><span>查看空間配置與法庭實務冷知識</span>${iconSvg('next', 16)}</summary>
+                    <div class="g1-disclosure__body">
+                      <div class="stack gap-1">
+                        <span class="t-caption t-bold">空間配置與法律意義</span>
+                        <ul class="summary__points t-small">${zone.spatialPoints.map(pt => `<li>${withTerms(pt)}</li>`).join('')}</ul>
+                      </div>
+                      <div class="stack gap-1">
+                        <span class="t-caption t-bold t-primary">台灣法庭實務冷知識</span>
+                        <p class="t-small">${withTerms(zone.trivia)}</p>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              ` : `
+                <div class="stack gap-3">
+                  <div class="card card--tint"><p class="t-small">目前導覽焦點：<strong>${esc(role ? role.name : zone.title)}</strong>。你可以點選下方推薦提問，或自由輸入問題。</p></div>
+                  <div class="stack gap-2">
+                    ${chatMsgs.map(m => m.sender === 'user'
+                      ? `<div class="card card--tint"><span class="t-caption t-bold t-primary">你的提問</span><p class="t-body">${esc(m.text)}</p></div>`
+                      : `<div class="card card--flat"><div class="row between wrap gap-2"><span class="t-small t-bold">AI 司法導覽員</span><span class="tag tag--todo">範例資料</span></div><p class="t-body">${withTerms(m.text)}</p>${m.points ? `<ul class="summary__points t-small">${m.points.map(p => `<li>${withTerms(p)}</li>`).join('')}</ul>` : ''}</div>`
+                    ).join('')}
+                  </div>
+                  <div class="stack gap-2">
+                    <span class="t-small t-bold">推薦提問</span>
+                    <div class="suggestions">${(role ? role.questions : zone.questions).map(q => `<button type="button" class="suggestion" data-f01-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+                    <form class="composer" id="f01-ask-form">
+                      <input class="composer__input" id="f01-ask-input" placeholder="想了解「${esc(role ? role.name : zone.shortName)}」什麼？" />
+                      <button type="submit" class="btn btn--primary" aria-label="送出問題">${iconSvg('send', 18)}</button>
+                    </form>
+                  </div>
+                </div>
+              `}
+            </section>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  const bottomHtml = `
+    <div class="bottombar__actions">
+      ${zone ? `<button type="button" class="btn btn--secondary" id="f01-bottom-reset">返回全景視角</button>` : ''}
+      <button type="button" class="btn btn--primary" id="f01-to-f02">下一步：訴訟流程</button>
+    </div>
+  `;
+
+  return { title: '互動式法庭導覽', stepsHtml: renderSteps(steps, currentStep), goalHtml, bodyHtml, bottomHtml, preset: zone ? COURTROOMS.hints.focused : COURTROOMS.hints.overview };
+}
+
+function renderF02() {
+  const s = state.f02;
+  const steps = ['選擇類型', '看流程', '我在哪一步', '小結'];
+  const flow = FLOWS.flows.find(f => f.id === s.flowId) || FLOWS.flows[0];
+  const activeNode = flow.nodes.find(n => n.id === s.openNodeId) || flow.nodes[0];
+  const activeIdx = flow.nodes.findIndex(n => n.id === activeNode.id);
+  const matched = (s.docPick !== null && s.heardPick !== null)
+    ? (flow.locator.rules.find(r => r.doc === s.docPick && r.heard === s.heardPick) || flow.locator.fallbackRule)
+    : null;
+
+  const goalSummary = s.step === 0
+    ? '選擇想了解的訴訟類型：民事訴訟或刑事訴訟。'
+    : s.step === 1
+      ? `點選「${flow.name}」的流程節點，看懂每一步在做什麼與你要準備什麼。`
+      : s.step === 2
+        ? '回答兩個問題，在流程圖上標出你目前可能的位置。'
+        : `已完成「${flow.name}」的流程認識。`;
+
+  const goalHtml = '';
+  let bodyHtml = `
+    <div class="g1-tour-shell">
+      <div class="g1-tour-toolbar">
+        ${s.step > 0 ? `
+          <div class="g1-court-switcher" role="group" aria-label="切換訴訟類型">
+            ${FLOWS.flows.map(f => `<button type="button" class="g1-nav-pill${f.id === flow.id ? ' g1-nav-pill--active' : ''}" data-f02-flow="${f.id}">${esc(f.name)}</button>`).join('')}
+          </div>
+        ` : `<span class="t-small t-bold t-muted">請選擇要認識的訴訟流程</span>`}
+        <div class="g1-edge-actions">
+          <button type="button" class="g1-edge-pill${s.showEdgeInfo ? ' g1-edge-pill--open' : ''}" id="f02-edge-info-btn" aria-expanded="${s.showEdgeInfo ? 'true' : 'false'}">
+            ${iconSvg('book', 16)}
+            <span>${s.step === 1 ? `進度 ${s.openedIds.length}／${flow.nodes.length}・審級說明` : '學習目標與審級說明'}</span>
+          </button>
+        </div>
+      </div>
+
+      ${s.showEdgeInfo ? `
+        <div class="g1-edge-drawer" role="region" aria-label="學習進度與審級說明">
+          <div class="row between wrap gap-2">
+            <span class="t-small t-bold">${esc(goalSummary)}</span>
+            <span class="tag tag--todo">${esc(FLOWS.three_tier_info.badge)}</span>
+          </div>
+          ${s.step === 1 ? `
+            <div class="g1-progress-chips">
+              ${flow.nodes.map((n, idx) => {
+                const done = s.openedIds.includes(n.id);
+                return `<button type="button" class="g1-nav-pill${n.id === activeNode.id ? ' g1-nav-pill--active' : done ? ' g1-nav-pill--done' : ''}" data-f02-node="${n.id}">${idx + 1}. ${esc(n.title)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+          <div class="stack gap-1">
+            <span class="t-caption t-bold t-primary">${esc(FLOWS.three_tier_info.title)}</span>
+            <ul class="summary__points t-small">${FLOWS.three_tier_info.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+          </div>
+          <p class="t-caption t-muted">${esc(FLOWS.source_note)}</p>
+        </div>
+      ` : ''}
+  `;
+
+  if (s.step === 0) {
+    bodyHtml += `
+      <div class="list">
+        ${FLOWS.flows.map(f => `
+          <button type="button" class="list__item" data-f02-flow="${f.id}">
+            <span class="list__lead">${esc(f.lead)}</span>
+            <span class="list__body">
+              <span class="list__title">${esc(f.name)}</span>
+              <span class="list__subtitle">${esc(f.subtitle)}</span>
+            </span>
+            ${iconSvg('next', 20)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else if (s.step === 1) {
+    bodyHtml += `
+      <div class="g1-tour-workspace g1-tour-workspace--focused">
+        <div class="g1-stage-col">
+          <section class="card">
+            <div class="row between wrap gap-2">
+              <h2 class="t-h3">${esc(flow.name)}流程圖</h2>
+              <span class="t-caption t-muted">點選節點查看詳情</span>
+            </div>
+            <div class="g1-flow-list">
+              ${flow.nodes.map((n, idx) => {
+                const isOpen = activeNode.id === n.id;
+                const isOpened = s.openedIds.includes(n.id);
+                return `
+                  <div class="g1-flow-item">
+                    ${idx > 0 ? '<div class="g1-flow-connector" aria-hidden="true"></div>' : ''}
+                    <button type="button" class="g1-flow-node${isOpen ? ' g1-flow-node--here' : ''}" data-f02-node="${n.id}" aria-pressed="${isOpen}">
+                      <span class="g1-flow-num${isOpen ? ' g1-flow-num--here' : ''}">${idx + 1}</span>
+                      <span class="grow stack">
+                        <span class="t-body t-bold">${esc(n.title)}</span>
+                        <span class="t-caption t-muted">${esc(n.brief)}</span>
+                      </span>
+                      ${isOpened ? `<span class="tag ${isOpen ? 'tag--doing' : 'tag--done'}">${isOpen ? '檢視中' : '已讀'}</span>` : ''}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+
+        <div class="g1-detail-col g1-role-detail">
+          <section class="card">
+            <div class="row between wrap gap-2">
+              <div class="stack gap-1">
+                <span class="tag tag--doing">第 ${activeIdx + 1}／${flow.nodes.length} 步</span>
+                <h3 class="t-h3">${esc(activeNode.title)}</h3>
+              </div>
+              <div class="row gap-1">
+                <button type="button" class="btn btn--secondary" id="f02-prev-node" aria-label="上一個步驟">${iconSvg('back', 16)}</button>
+                <button type="button" class="btn btn--secondary" id="f02-next-node" aria-label="下一個步驟">${iconSvg('next', 16)}</button>
+              </div>
+            </div>
+            <p class="t-small t-muted">${esc(activeNode.brief)}</p>
+            <div class="stack gap-2">
+              <span class="t-small t-bold t-primary">這一步會發生什麼</span>
+              <p class="t-body">${withTerms(activeNode.what_happens)}</p>
+            </div>
+            <div class="card card--tint stack gap-1">
+              <span class="t-caption t-bold t-primary">你需要準備什麼</span>
+              <p class="t-small">${withTerms(activeNode.user_prep)}</p>
+            </div>
+            <details class="g1-disclosure">
+              <summary><span>查看三級三審制說明</span>${iconSvg('next', 16)}</summary>
+              <div class="g1-disclosure__body">
+                <ul class="summary__points t-small">${FLOWS.three_tier_info.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+              </div>
+            </details>
+          </section>
+        </div>
+      </div>
+    `;
+  } else if (s.step === 2) {
+    if (!s.locateDone) {
+      bodyHtml += `
+        <div class="g1-card-grid">
+          <section class="card">
+            <h2 class="t-h3">${esc(flow.locator.questions[0].stem)}</h2>
+            <div class="stack gap-2">
+              ${flow.locator.questions[0].options.map((o, idx) => `
+                <button type="button" class="option${s.docPick === idx ? ' option--selected' : ''}" data-f02-q="doc" data-idx="${idx}">
+                  <span class="option__index">${String.fromCharCode(65 + idx)}</span>
+                  <span class="option__label">${esc(o)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+          <section class="card">
+            <h2 class="t-h3">${esc(flow.locator.questions[1].stem)}</h2>
+            <div class="stack gap-2">
+              ${flow.locator.questions[1].options.map((o, idx) => `
+                <button type="button" class="option${s.heardPick === idx ? ' option--selected' : ''}" data-f02-q="heard" data-idx="${idx}">
+                  <span class="option__index">${String.fromCharCode(65 + idx)}</span>
+                  <span class="option__label">${esc(o)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    } else if (matched) {
+      bodyHtml += `
+        <div class="g1-tour-workspace g1-tour-workspace--focused">
+          <div class="g1-stage-col">
+            <section class="card">
+              <h3 class="t-h3">${esc(flow.name)}位置標示</h3>
+              <div class="g1-flow-list">
+                ${flow.nodes.map((n, idx) => {
+                  const isHere = n.id === matched.nodeId;
+                  return `
+                    <div class="g1-flow-item">
+                      ${idx > 0 ? '<div class="g1-flow-connector" aria-hidden="true"></div>' : ''}
+                      <div class="g1-flow-node${isHere ? ' g1-flow-node--here' : ''}">
+                        <span class="g1-flow-num${isHere ? ' g1-flow-num--here' : ''}">${idx + 1}</span>
+                        <span class="grow stack">
+                          <span class="t-body t-bold">${esc(n.title)}</span>
+                          <span class="t-caption t-muted">${esc(n.brief)}</span>
+                        </span>
+                        ${isHere ? '<span class="tag tag--doing">目前位置</span>' : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+          <div class="g1-detail-col">
+            <div class="stack gap-3">
+              <section class="card card--accent">
+                <div class="row between"><span class="t-small t-bold">判斷結果</span><span class="tag tag--doing">你現在可能在這一步</span></div>
+                <p class="t-body t-bold">${esc(matched.reason)}</p>
+                <p class="t-small"><strong>接下來通常是：</strong>${withTerms(matched.nextTip)}</p>
+              </section>
+              <button type="button" class="btn btn--secondary btn--block" id="f02-relocate">${iconSvg('back', 18)}重新回答兩個問題</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  } else {
+    bodyHtml += `
+      <section class="summary">
+        <div class="row gap-2"><span class="summary__badge">${iconSvg('check', 16)}</span><span class="t-h3">這一步學到了</span></div>
+        <ul class="summary__points">
+          <li>${esc(flow.name)}共有 ${flow.nodes.length} 個主要階段，每個階段都有不同重點與要準備的文件。</li>
+          <li>民事糾紛在進入正式言詞辯論前常有調解機會；刑事案件則須區分「報案」與「提出告訴」，由檢察官偵查後決定是否起訴。</li>
+          <li>臺灣採三級三審制，一、二審負責調查事實與證據，第三審原則上只審查原判決有無違背法令。</li>
+        </ul>
+        <p class="summary__source">${esc(FLOWS.source_note)}</p>
+      </section>
+    `;
+  }
+  bodyHtml += `</div>`;
+
+  const canGoLocate = s.openedIds.length >= 2;
+  let bottomHtml = '';
+  if (s.step === 1) {
+    bottomHtml = `<div class="bottombar__actions"><button type="button" class="btn btn--secondary" id="f02-back-select">切換類型</button><button type="button" class="btn btn--primary" id="f02-to-locate" ${canGoLocate ? '' : 'disabled'}>${canGoLocate ? '下一步：我在哪一步' : `再點開 ${2 - s.openedIds.length} 個步驟`}</button></div>`;
+  } else if (s.step === 2) {
+    bottomHtml = !s.locateDone
+      ? `<button type="button" class="btn btn--primary btn--block" id="f02-check-locate" ${(s.docPick !== null && s.heardPick !== null) ? '' : 'disabled'}>看看我現在在哪一步</button>`
+      : `<button type="button" class="btn btn--primary btn--block" id="f02-to-summary">查看本單元小結</button>`;
+  } else if (s.step === 3) {
+    bottomHtml = `<button type="button" class="btn btn--primary btn--block" id="f02-to-f03">下一步：出庭準備清單</button>`;
+  }
+
+  const preset = s.step === 0 ? FLOWS.hints.select : s.step === 1 ? FLOWS.hints.flow : s.step === 2 ? FLOWS.hints.locate : FLOWS.hints.summary;
+  return { title: '訴訟流程圖解', stepsHtml: renderSteps(steps, s.step), goalHtml, bodyHtml, bottomHtml, preset };
+}
+
+function renderF03() {
+  const CASE_TYPES = ['民事案件（例如租屋、借貸、車禍）', '刑事案件', '法院或公所調解程序'];
+  const USER_ROLES = [
+    { key: 'plaintiff', label: '原告／聲請人（提出請求的人）' },
+    { key: 'defendant', label: '被告／相對人（被請求或被起訴的人）' },
+    { key: 'witness', label: '證人（到場說明親身見聞的人）' },
+  ];
+  const EVIDENCE_OPTIONS = ['有，我有契約、轉帳紀錄或照片要提出', '目前沒有新的證據要提出'];
+  const s = state.f03;
+  const steps = ['看懂通知書', '法庭禮儀', '我的情況', '我的清單'];
+  const field = CHECKLISTS.sample_notice.fields.find(f => f.no === s.selectedFieldNo) || CHECKLISTS.sample_notice.fields[0];
+  const allViewed = s.viewedFields.length >= CHECKLISTS.sample_notice.fields.length;
+
+  const goalSummary = s.step === 0
+    ? '點選開庭通知書上的 6 個編號，看懂出庭前必須確認的資訊。'
+    : s.step === 1
+      ? '閱讀五個法庭基本禮儀，知道開庭時何時發言與如何稱呼。'
+      : s.step === 2
+        ? '選擇你的案件類型、身分與證據狀況，產生專屬出庭準備清單。'
+        : '逐項勾選確認，確保出庭當天不會漏帶重要物品。';
+
+  const goalHtml = '';
+  let bodyHtml = `
+    <div class="g1-tour-shell">
+      <div class="g1-tour-toolbar">
+        <span class="t-small t-bold t-muted">
+          ${s.step === 0 ? '點選通知書欄位查看說明' : s.step === 1 ? '開庭五大基本禮儀' : s.step === 2 ? '依你的情況客製出庭準備清單' : (s.checklist ? `已勾選 ${s.checkedItems.length}／${s.checklist.points.length} 項` : '我的清單')}
+        </span>
+        <div class="g1-edge-actions">
+          <button type="button" class="g1-edge-pill${s.showEdgeInfo ? ' g1-edge-pill--open' : ''}" id="f03-edge-info-btn" aria-expanded="${s.showEdgeInfo ? 'true' : 'false'}">
+            ${iconSvg('book', 16)}
+            <span>${s.step === 0 ? `進度 ${s.viewedFields.length}／${CHECKLISTS.sample_notice.fields.length}・說明` : '學習目標與提醒'}</span>
+          </button>
+        </div>
+      </div>
+
+      ${s.showEdgeInfo ? `
+        <div class="g1-edge-drawer" role="region" aria-label="學習目標與進度">
+          <div class="row between wrap gap-2">
+            <span class="t-small t-bold">${esc(goalSummary)}</span>
+            <span class="tag tag--todo">教學簡化・待審核</span>
+          </div>
+          ${s.step === 0 ? `
+            <div class="g1-progress-chips">
+              ${CHECKLISTS.sample_notice.fields.map(f => {
+                const done = s.viewedFields.includes(f.no);
+                return `<button type="button" class="g1-nav-pill${f.no === field.no ? ' g1-nav-pill--active' : done ? ' g1-nav-pill--done' : ''}" data-f03-field="${f.no}">${f.no}. ${esc(f.label)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+          <p class="t-caption t-muted">${esc(CHECKLISTS.source_note)}</p>
+        </div>
+      ` : ''}
+  `;
+
+  if (s.step === 0) {
+    bodyHtml += `
+      <div class="g1-tour-workspace g1-tour-workspace--focused">
+        <div class="g1-stage-col">
+          <div class="g1-notice-paper">
+            <div class="g1-notice-header">
+              <div class="row between wrap gap-2"><span class="t-caption t-muted">模擬範例</span><span class="tag tag--todo">範例資料（虛構）</span></div>
+              <h2 class="t-h3">${esc(CHECKLISTS.sample_notice.court_name)}</h2>
+            </div>
+            ${CHECKLISTS.sample_notice.fields.map(f => {
+              const isSel = f.no === s.selectedFieldNo;
+              const isDone = s.viewedFields.includes(f.no);
+              return `
+                <button type="button" class="g1-notice-row${isSel ? ' g1-notice-row--active' : isDone ? ' g1-notice-row--done' : ''}" data-f03-field="${f.no}">
+                  <span class="g1-notice-badge${isDone && !isSel ? ' g1-notice-badge--done' : ''}">${f.no}</span>
+                  <span class="grow stack">
+                    <span class="t-caption t-muted">${esc(f.label)}</span>
+                    <span class="t-small t-bold">${esc(f.value)}</span>
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="g1-detail-col g1-role-detail">
+          <section class="card">
+            <div class="row between wrap gap-2">
+              <div class="stack gap-1">
+                <span class="tag tag--done">欄位說明（${field.no}／${CHECKLISTS.sample_notice.fields.length}）</span>
+                <h3 class="t-h3">${field.no}. ${esc(field.label)}</h3>
+              </div>
+              <div class="row gap-1">
+                <button type="button" class="btn btn--secondary" id="f03-prev-field" aria-label="上一個欄位">${iconSvg('back', 16)}</button>
+                <button type="button" class="btn btn--secondary" id="f03-next-field" aria-label="下一個欄位">${iconSvg('next', 16)}</button>
+              </div>
+            </div>
+            <p class="t-body">${withTerms(field.explain)}</p>
+          </section>
+        </div>
+      </div>
+    `;
+  } else if (s.step === 1) {
+    bodyHtml += `
+      <div class="g1-card-grid">
+        ${CHECKLISTS.etiquette.map(item => `
+          <section class="card"><h2 class="t-h3">${esc(item.title)}</h2><p class="t-body">${withTerms(item.body)}</p></section>
+        `).join('')}
+      </div>
+    `;
+  } else if (s.step === 2) {
+    bodyHtml += `
+      <div class="g1-card-grid g1-card-grid--3">
+        <section class="card">
+          <h2 class="t-h3">1. 你參與的是哪一類案件？</h2>
+          <div class="stack gap-2">${CASE_TYPES.map((o, idx) => `<button type="button" class="option${s.caseTypeIdx === idx ? ' option--selected' : ''}" data-f03-form="caseTypeIdx" data-idx="${idx}"><span class="option__index">${String.fromCharCode(65 + idx)}</span><span class="option__label">${esc(o)}</span></button>`).join('')}</div>
+        </section>
+        <section class="card">
+          <h2 class="t-h3">2. 你在案件裡的身分是？</h2>
+          <div class="stack gap-2">${USER_ROLES.map((r, idx) => `<button type="button" class="option${s.roleIdx === idx ? ' option--selected' : ''}" data-f03-form="roleIdx" data-idx="${idx}"><span class="option__index">${String.fromCharCode(65 + idx)}</span><span class="option__label">${esc(r.label)}</span></button>`).join('')}</div>
+        </section>
+        <section class="card">
+          <h2 class="t-h3">3. 這次開庭有沒有要提出的證據？</h2>
+          <div class="stack gap-2">${EVIDENCE_OPTIONS.map((o, idx) => `<button type="button" class="option${s.evidenceIdx === idx ? ' option--selected' : ''}" data-f03-form="evidenceIdx" data-idx="${idx}"><span class="option__index">${String.fromCharCode(65 + idx)}</span><span class="option__label">${esc(o)}</span></button>`).join('')}</div>
+        </section>
+      </div>
+    `;
+  } else if (s.step === 3 && s.checklist) {
+    bodyHtml += `
+      <div class="g1-tour-workspace g1-tour-workspace--focused">
+        <div class="g1-stage-col">
+          <section class="card">
+            <div class="row between wrap gap-2"><h2 class="t-h3">${esc(s.checklist.title)}</h2><span class="tag tag--todo">範例資料</span></div>
+            <p class="t-body">${withTerms(s.checklist.text)}</p>
+            <div class="stack gap-2">
+              ${s.checklist.points.map((pt, idx) => {
+                const isChk = s.checkedItems.includes(idx);
+                return `
+                  <div role="checkbox" tabindex="0" aria-checked="${isChk ? 'true' : 'false'}" class="g1-check-item${isChk ? ' g1-check-item--checked' : ''}" data-f03-chk="${idx}">
+                    <span class="g1-check-box${isChk ? ' g1-check-box--checked' : ''}">${isChk ? iconSvg('check', 16) : ''}</span>
+                    <span class="grow">${withTerms(pt)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+        <div class="g1-detail-col">
+          <div class="stack gap-3">
+            <section class="summary">
+              <div class="row gap-2"><span class="summary__badge">${iconSvg('check', 16)}</span><span class="t-h3">出庭準備三重點</span></div>
+              <ul class="summary__points">
+                <li>務必看清開庭通知書上的時間、股別與「簡易庭／院本部」地址，提早 20 分鐘報到。</li>
+                <li>開庭時等待法官點名再發言，回答問題簡明直接、有疑問就請法官再說明。</li>
+                <li>重要證據正本要妥善保管，依法院指示提出影本或當庭核對正本。</li>
+              </ul>
+              <p class="summary__source">${esc(CHECKLISTS.source_note)}</p>
+            </section>
+            <section class="card card--accent">
+              <div class="row gap-2">${iconSvg('help', 20)}<span class="t-body t-bold">真的收到開庭通知時</span></div>
+              <p class="t-small">如果對開庭通知書內容有疑問，或需要免費法律諮詢，可以向各地方法院「訴訟輔導科」或「財團法人法律扶助基金會」詢問。</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  bodyHtml += `</div>`;
+
+  const formOk = s.caseTypeIdx !== null && s.roleIdx !== null && s.evidenceIdx !== null;
+  let bottomHtml = '';
+  if (s.step === 0) {
+    bottomHtml = `<button type="button" class="btn btn--primary btn--block" id="f03-to-etiquette" ${allViewed ? '' : 'disabled'}>${allViewed ? '下一步：法庭禮儀' : `再點選 ${CHECKLISTS.sample_notice.fields.length - s.viewedFields.length} 個欄位`}</button>`;
+  } else if (s.step === 1) {
+    bottomHtml = `<div class="bottombar__actions"><button type="button" class="btn btn--secondary" id="f03-back-notice">回通知書</button><button type="button" class="btn btn--primary" id="f03-to-form">下一步：我的情況</button></div>`;
+  } else if (s.step === 2) {
+    bottomHtml = `<button type="button" class="btn btn--primary btn--block" id="f03-generate" ${formOk ? '' : 'disabled'}>產生我的準備清單</button>`;
+  } else {
+    bottomHtml = `<button type="button" class="btn btn--primary btn--block" id="f03-done">完成「認識法庭」單元（回到 F01）</button>`;
+  }
+
+  const preset = s.step === 0 ? CHECKLISTS.hints.notice : s.step === 1 ? CHECKLISTS.hints.etiquette : s.step === 2 ? CHECKLISTS.hints.form : CHECKLISTS.hints.checklist;
+  return { title: '法庭禮儀與出庭清單', stepsHtml: renderSteps(steps, s.step), goalHtml, bodyHtml, bottomHtml, preset };
+}
+
+function render() {
+  const res = state.page === 'f01' ? renderF01() : state.page === 'f02' ? renderF02() : renderF03();
+  document.getElementById('root').innerHTML = `
+    <div class="shell">
+      <header class="shell__top">
+        <div class="topbar">
+          <button type="button" class="icon-btn" id="nav-back" aria-label="回上一頁">${iconSvg('back', 24)}</button>
+          <span class="topbar__title t-h3">${esc(res.title)}</span>
+          <button type="button" class="btn btn--hint" id="open-hint">${iconSvg('hint', 18)}<span>提示</span></button>
+        </div>
+        ${res.stepsHtml || ''}
+      </header>
+      <main class="shell__main">
+        ${res.goalHtml || ''}
+        ${res.bodyHtml}
+      </main>
+      <footer class="shell__bottom"><div class="bottombar">${res.bottomHtml || ''}</div></footer>
+      ${renderSheet()}
+    </div>
+  `;
+  bindEvents(res.preset);
+}
+
+function bindEvents(preset) {
+  document.getElementById('nav-back').onclick = () => {
+    if (state.page === 'f03') state.page = 'f02';
+    else if (state.page === 'f02') state.page = 'f01';
+    else state.f01.activeZoneId = null;
+    render();
+  };
+  document.getElementById('open-hint').onclick = () => { state.sheet = { type: 'hint', preset, level: 1 }; render(); };
+  const closeSheet = document.getElementById('close-sheet');
+  if (closeSheet) closeSheet.onclick = () => { state.sheet = null; render(); };
+  const closeSheetBtn = document.getElementById('close-sheet-btn');
+  if (closeSheetBtn) closeSheetBtn.onclick = () => { state.sheet = null; render(); };
+  const nextHint = document.getElementById('next-hint');
+  if (nextHint) nextHint.onclick = () => { state.sheet.level = Math.min(3, state.sheet.level + 1); render(); };
+
+  document.querySelectorAll('[data-term]').forEach(el => {
+    el.onclick = () => {
+      const entry = GLOSSARY.find(g => g.term === el.dataset.term);
+      if (entry) { state.sheet = { type: 'term', entry }; render(); }
+    };
+  });
+
+  if (state.page === 'f01') {
+    const focusF01Zone = (zid, rid = null) => {
+      state.f01.activeZoneId = zid;
+      state.f01.activeRoleId = rid;
+      state.f01.showPlayer = false;
+      if (!state.f01.visitedZones.includes(zid)) state.f01.visitedZones.push(zid);
+      render();
+      requestAnimationFrame(() => {
+        const target = document.getElementById(rid ? 'f01-role-detail' : 'f01-detail-card');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    };
+    document.querySelectorAll('[data-f01-court]').forEach(el => {
+      el.onclick = () => {
+        state.f01.courtId = el.dataset.f01Court;
+        state.f01.activeZoneId = null;
+        state.f01.activeRoleId = null;
+        state.f01.visitedZones = [];
+        state.f01.showPlayer = false;
+        render();
+      };
+    });
+    document.querySelectorAll('[data-f01-zone]').forEach(el => {
+      el.onclick = e => { e.stopPropagation(); focusF01Zone(el.dataset.f01Zone, null); };
+    });
+    document.querySelectorAll('[data-f01-subzone]').forEach(el => {
+      el.onclick = e => { e.stopPropagation(); focusF01Zone(el.dataset.f01Subzone, el.dataset.f01Subrole); };
+    });
+    document.querySelectorAll('[data-f01-role]').forEach(el => {
+      el.onclick = () => focusF01Zone(state.f01.activeZoneId, el.dataset.f01Role);
+    });
+    document.querySelectorAll('[data-f01-tab]').forEach(el => {
+      el.onclick = () => { state.f01.drawerTab = el.dataset.f01Tab; render(); };
+    });
+    const stageWrap = document.getElementById('f01-stage-wrap');
+    if (stageWrap) stageWrap.onclick = e => {
+      if (state.f01.activeZoneId && !e.target.closest('.g1-court-zone')) {
+        state.f01.activeZoneId = null; state.f01.activeRoleId = null; render();
+      }
+    };
+    const edgeInfoBtn = document.getElementById('f01-edge-info-btn');
+    if (edgeInfoBtn) edgeInfoBtn.onclick = () => { state.f01.showEdgeInfo = !state.f01.showEdgeInfo; render(); };
+    const resetBtn = document.getElementById('f01-reset-overview');
+    if (resetBtn) resetBtn.onclick = () => { state.f01.activeZoneId = null; state.f01.activeRoleId = null; render(); };
+    const btmReset = document.getElementById('f01-bottom-reset');
+    if (btmReset) btmReset.onclick = () => { state.f01.activeZoneId = null; state.f01.activeRoleId = null; render(); };
+    const collapseRole = document.getElementById('f01-collapse-role');
+    if (collapseRole) collapseRole.onclick = () => { state.f01.activeRoleId = null; render(); };
+    const prevZ = document.getElementById('f01-prev-zone');
+    const nextZ = document.getElementById('f01-next-zone');
+    const navZ = dir => {
+      const court = COURTROOMS.courtrooms.find(c => c.id === state.f01.courtId) || COURTROOMS.courtrooms[0];
+      const idx = court.zones.findIndex(z => z.id === state.f01.activeZoneId);
+      const next = court.zones[(idx + dir + court.zones.length) % court.zones.length];
+      focusF01Zone(next.id, null);
+    };
+    if (prevZ) prevZ.onclick = () => navZ(-1);
+    if (nextZ) nextZ.onclick = () => navZ(1);
+
+    const playBtn = document.getElementById('f01-play-video');
+    if (playBtn) playBtn.onclick = () => { state.f01.showPlayer = true; render(); };
+    document.querySelectorAll('[data-copy-url]').forEach(el => {
+      el.onclick = () => {
+        const url = el.dataset.copyUrl;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => { el.textContent = '已複製網址'; }).catch(() => {});
+        }
+      };
+    });
+    const askF01 = q => {
+      const court = COURTROOMS.courtrooms.find(c => c.id === state.f01.courtId) || COURTROOMS.courtrooms[0];
+      const zone = court.zones.find(z => z.id === state.f01.activeZoneId);
+      const role = zone ? zone.roles.find(r => r.id === state.f01.activeRoleId) : null;
+      if (!zone) return;
+      const k = role ? `${court.id}::${zone.id}::${role.id}` : `${court.id}::${zone.id}`;
+      if (!state.f01.chats[k]) state.f01.chats[k] = [];
+      state.f01.chats[k].push({ sender: 'user', text: q });
+      state.f01.chats[k].push({
+        sender: 'ai',
+        text: role ? `${role.summary} ${role.rightsAndObligations}` : `${zone.tagline} ${zone.trivia}`,
+        points: role ? role.duties.slice(0, 3) : zone.spatialPoints,
+      });
+      render();
+    };
+    const askRoleBtn = document.getElementById('f01-ask-role');
+    if (askRoleBtn) askRoleBtn.onclick = () => {
+      const court = COURTROOMS.courtrooms.find(c => c.id === state.f01.courtId) || COURTROOMS.courtrooms[0];
+      const zone = court.zones.find(z => z.id === state.f01.activeZoneId);
+      const role = zone ? zone.roles.find(r => r.id === state.f01.activeRoleId) : null;
+      if (!role) return;
+      state.f01.drawerTab = 'ai';
+      askF01(role.questions[0] || `請說明「${role.name}」在庭上的角色。`);
+    };
+    document.querySelectorAll('[data-f01-q]').forEach(el => { el.onclick = () => askF01(el.dataset.f01Q); });
+    const askForm = document.getElementById('f01-ask-form');
+    if (askForm) askForm.onsubmit = e => {
+      e.preventDefault();
+      const v = document.getElementById('f01-ask-input').value.trim();
+      if (v) askF01(v);
+    };
+    const toF02 = document.getElementById('f01-to-f02');
+    if (toF02) toF02.onclick = () => { state.page = 'f02'; render(); };
+  }
+
+  if (state.page === 'f02') {
+    document.querySelectorAll('[data-f02-flow]').forEach(el => {
+      el.onclick = () => {
+        state.f02.flowId = el.dataset.f02Flow;
+        const fl = FLOWS.flows.find(f => f.id === state.f02.flowId);
+        state.f02.openNodeId = fl.nodes[0].id;
+        state.f02.openedIds = [fl.nodes[0].id];
+        state.f02.docPick = null; state.f02.heardPick = null; state.f02.locateDone = false; state.f02.showEdgeInfo = false; state.f02.step = 1;
+        render();
+      };
+    });
+    const f02EdgeBtn = document.getElementById('f02-edge-info-btn');
+    if (f02EdgeBtn) f02EdgeBtn.onclick = () => { state.f02.showEdgeInfo = !state.f02.showEdgeInfo; render(); };
+    const f02Prev = document.getElementById('f02-prev-node');
+    const f02Next = document.getElementById('f02-next-node');
+    const navF02Node = dir => {
+      const flow = FLOWS.flows.find(f => f.id === state.f02.flowId) || FLOWS.flows[0];
+      const idx = flow.nodes.findIndex(n => n.id === state.f02.openNodeId);
+      const next = flow.nodes[(idx + dir + flow.nodes.length) % flow.nodes.length];
+      state.f02.openNodeId = next.id;
+      if (!state.f02.openedIds.includes(next.id)) state.f02.openedIds.push(next.id);
+      render();
+    };
+    if (f02Prev) f02Prev.onclick = () => navF02Node(-1);
+    if (f02Next) f02Next.onclick = () => navF02Node(1);
+    document.querySelectorAll('[data-f02-node]').forEach(el => {
+      el.onclick = () => {
+        state.f02.openNodeId = el.dataset.f02Node;
+        state.f02.showEdgeInfo = false;
+        if (!state.f02.openedIds.includes(el.dataset.f02Node)) state.f02.openedIds.push(el.dataset.f02Node);
+        render();
+      };
+    });
+    const backSelect = document.getElementById('f02-back-select');
+    if (backSelect) backSelect.onclick = () => { state.f02.step = 0; state.f02.showEdgeInfo = false; render(); };
+    const toLocate = document.getElementById('f02-to-locate');
+    if (toLocate) toLocate.onclick = () => { state.f02.step = 2; state.f02.showEdgeInfo = false; render(); };
+    document.querySelectorAll('[data-f02-q]').forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.dataset.idx);
+        if (el.dataset.f02Q === 'doc') state.f02.docPick = idx;
+        else state.f02.heardPick = idx;
+        render();
+      };
+    });
+    const checkLocate = document.getElementById('f02-check-locate');
+    if (checkLocate) checkLocate.onclick = () => { state.f02.locateDone = true; render(); };
+    const relocate = document.getElementById('f02-relocate');
+    if (relocate) relocate.onclick = () => { state.f02.locateDone = false; state.f02.docPick = null; state.f02.heardPick = null; render(); };
+    const toSummary = document.getElementById('f02-to-summary');
+    if (toSummary) toSummary.onclick = () => { state.f02.step = 3; state.f02.showEdgeInfo = false; render(); };
+    const toF03 = document.getElementById('f02-to-f03');
+    if (toF03) toF03.onclick = () => { state.page = 'f03'; render(); };
+  }
+
+  if (state.page === 'f03') {
+    const f03EdgeBtn = document.getElementById('f03-edge-info-btn');
+    if (f03EdgeBtn) f03EdgeBtn.onclick = () => { state.f03.showEdgeInfo = !state.f03.showEdgeInfo; render(); };
+    const f03Prev = document.getElementById('f03-prev-field');
+    const f03Next = document.getElementById('f03-next-field');
+    const navF03Field = dir => {
+      const fields = CHECKLISTS.sample_notice.fields;
+      const idx = fields.findIndex(f => f.no === state.f03.selectedFieldNo);
+      const next = fields[(idx + dir + fields.length) % fields.length];
+      state.f03.selectedFieldNo = next.no;
+      if (!state.f03.viewedFields.includes(next.no)) state.f03.viewedFields.push(next.no);
+      render();
+    };
+    if (f03Prev) f03Prev.onclick = () => navF03Field(-1);
+    if (f03Next) f03Next.onclick = () => navF03Field(1);
+    document.querySelectorAll('[data-f03-field]').forEach(el => {
+      el.onclick = () => {
+        const no = Number(el.dataset.f03Field);
+        state.f03.selectedFieldNo = no;
+        state.f03.showEdgeInfo = false;
+        if (!state.f03.viewedFields.includes(no)) state.f03.viewedFields.push(no);
+        render();
+      };
+    });
+    const toEtiq = document.getElementById('f03-to-etiquette');
+    if (toEtiq) toEtiq.onclick = () => { state.f03.step = 1; state.f03.showEdgeInfo = false; render(); };
+    const backNotice = document.getElementById('f03-back-notice');
+    if (backNotice) backNotice.onclick = () => { state.f03.step = 0; state.f03.showEdgeInfo = false; render(); };
+    const toForm = document.getElementById('f03-to-form');
+    if (toForm) toForm.onclick = () => { state.f03.step = 2; state.f03.showEdgeInfo = false; render(); };
+    document.querySelectorAll('[data-f03-form]').forEach(el => {
+      el.onclick = () => {
+        state.f03[el.dataset.f03Form] = Number(el.dataset.idx);
+        render();
+      };
+    });
+    const genBtn = document.getElementById('f03-generate');
+    if (genBtn) genBtn.onclick = () => {
+      const roleKeys = ['plaintiff', 'defendant', 'witness'];
+      const preset = CHECKLISTS.presets[roleKeys[state.f03.roleIdx] || 'plaintiff'];
+      const hasEvidence = state.f03.evidenceIdx === 0;
+      const points = hasEvidence
+        ? preset.points
+        : preset.points.map(pt => pt.includes('證據') ? '若無新證據要提出，仍可帶著既有文件備查' : pt);
+      state.f03.checklist = { title: preset.title, text: preset.text, points };
+      state.f03.checkedItems = [];
+      state.f03.showEdgeInfo = false;
+      state.f03.step = 3;
+      render();
+    };
+    document.querySelectorAll('[data-f03-chk]').forEach(el => {
+      const toggle = () => {
+        const idx = Number(el.dataset.f03Chk);
+        if (state.f03.checkedItems.includes(idx)) state.f03.checkedItems = state.f03.checkedItems.filter(x => x !== idx);
+        else state.f03.checkedItems.push(idx);
+        render();
+      };
+      el.onclick = e => {
+        if (e.target.closest('button')) return;
+        toggle();
+      };
+      el.onkeydown = e => {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+      };
+    });
+    const doneBtn = document.getElementById('f03-done');
+    if (doneBtn) doneBtn.onclick = () => { state.page = 'f01'; render(); };
+  }
+}
+
+render();
+  </script>
+</body>
+</html>
